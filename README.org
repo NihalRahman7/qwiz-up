@@ -85,6 +85,26 @@ Les tests unitaires couvrent les services, les sources de données, les modèles
 | 3      | Couches domaine et accès aux données, sources bidon et locale, injection par interfaces, fils d'exécution, tests unitaires | En cours |
 | 4      | Connexion à l'API externe                                                                        | À venir  |
 
+* Configurer la clé de QuizAPI
+
+L'écran Découvrir et la Librairie chargent leurs quiz depuis [[https://quizapi.io][QuizAPI]]. Chaque membre de l'équipe a besoin de sa propre clé.
+
+1. Créer un compte sur [[https://quizapi.io][quizapi.io]] et copier la clé d'API affichée dans le tableau de bord.
+2. Ouvrir le fichier =local.properties= à la racine du dossier =QwizUp/= (le même fichier que =sdk.dir=) et ajouter cette ligne :
+
+   #+begin_src properties
+   QUIZ_API_KEY=votre_clé
+   #+end_src
+
+3. Dans Android Studio : *Sync Project with Gradle Files*, puis relancer l'application.
+
+Gradle lit la clé et la rend disponible dans =BuildConfig.QUIZ_API_KEY=. Elle n'apparaît jamais dans le code.
+
+*Important :*
+- Ne jamais commiter =local.properties= ni écrire la clé dans un fichier du dépôt, une capture d'écran ou un message.
+- Sans clé, ou avec une clé invalide, QuizAPI répond =401 Unauthorized= : Découvrir affiche un message d'erreur et l'onglet Favoris de la Librairie reste vide. L'application ne plante pas.
+- Les tests unitaires n'utilisent ni le réseau ni la clé (ils passent par un faux serveur, =MockWebServer=) : ils fonctionnent sans configuration.
+
 * Licence
 
 [[./licence.png]]
