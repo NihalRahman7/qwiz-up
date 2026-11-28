@@ -49,4 +49,18 @@ class ModèleQuizTest {
 
         assertNull(modèle.obtenirQuizÀJouer(idCarte))
     }
+
+    @Test
+    fun `Étant donné un catalogue pas encore chargé lorsqu'on demande un quiz de l'API à jouer, il est chargé puis retourné`() {
+        val quizApi = Quiz(
+            "Docker", "DevOps", 1,
+            questions = listOf(
+                Question("Qu'est-ce qu'un volume?", TypeDeQuestion.CHOIX_MULTIPLE,
+                    listOf(Réponse("Un stockage", true), Réponse("Une image", false)))
+            )
+        )
+        val modèle = modèleChargé(quizApi)
+        val àJouer = modèle.obtenirQuizÀJouer(1000)!!
+        assertEquals("Docker", àJouer.titre)
+    }
 }
