@@ -1,7 +1,10 @@
 package com.crosemont.qwizup.accèsAuxDonnées.http
 
 import com.crosemont.qwizup.accèsAuxDonnées.SourceDeDonnées
+import com.crosemont.qwizup.domaine.entites.Question
 import com.crosemont.qwizup.domaine.entites.Quiz
+import com.crosemont.qwizup.domaine.entites.Réponse
+import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
 import com.crosemont.qwizup.domaine.exceptions.SourceDeDonnéesException
 import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
@@ -53,9 +56,25 @@ class SourceHttp internal constructor(private val service: QuizApiService): Sour
                 Quiz(
                     titre = première.quizTitre?.takeIf { it.isNotBlank() } ?: "Quiz sans titre",
                     catégorie = première.catégorie?.takeIf { it.isNotBlank() } ?: "Autre",
-                    nbQuestions = questionsDuQuiz.size
+                    nbQuestions = questionsDuQuiz.size,
+                    questions = questionsDuQuiz.mapNotNull { versQuestion(it) }
                 )
             }
+    }
+
+    // Une question incomplète ou d'un type inconnu est ignorée
+    private fun versQuestion(question: QuestionApi): Question? {
+        val énoncé = question.texte?.takeIf { it.isNotBlank() } ?: return null
+        val type = when (question.type) {
+            "MULTIPLE_CHOICE" -> TypeDeQuestion.CHOIX_MULTIPLE
+            "TRUE_FALSE" -> TypeDeQuestion.VRAI_FAUX
+            "OPEN_ENDED" -> TypeDeQuestion.RÉPONSE_ÉCRITE
+            else -> return null
+        }
+        val réponses = question.réponses.orEmpty()
+            .filter { !it.texte.isNullOrBlank() }
+            .map { Réponse(it.texte!!, it.estBonne == true) }
+        return Question(énoncé, type, réponses)
     }
 
     private companion object {
@@ -98,8 +117,16 @@ internal data class ReponseQuestions(
     @SerializedName("data") val data: List<QuestionApi>?
 )
 
+internal data class RéponseApi(
+    @SerializedName("text") val texte: String?,
+    @SerializedName("isCorrect") val estBonne: Boolean?
+)
+
 internal data class QuestionApi(
     @SerializedName("quizId") val quizId: String?,
     @SerializedName("quizTitle") val quizTitre: String?,
-    @SerializedName("category") val catégorie: String?
+    @SerializedName("category") val catégorie: String?,
+    @SerializedName("text") val texte: String?,
+    @SerializedName("type") val type: String?,
+    @SerializedName("answers") val réponses: List<RéponseApi>?
 )
