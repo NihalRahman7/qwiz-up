@@ -67,26 +67,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <!-- Formes décoratives : grand rond violet et carré corail penché -->
-                <View
-                    android:layout_width="170dp"
-                    android:layout_height="170dp"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="-50dp"
-                    android:layout_marginEnd="-40dp"
-                    android:background="@drawable/bg_circle"
-                    android:backgroundTint="@color/primaire_moyen" />
-
-                <View
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="60dp"
-                    android:layout_marginEnd="36dp"
-                    android:background="@drawable/bg_carre"
-                    android:backgroundTint="@color/corail"
-                    android:rotation="18" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
