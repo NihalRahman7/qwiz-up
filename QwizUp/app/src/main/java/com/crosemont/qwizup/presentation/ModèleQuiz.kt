@@ -32,7 +32,7 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
      * sur un fil d'arrière-plan.
      */
     fun chargerQuizDiscover() {
-        quizDiscover = service.exécuter().mapIndexed { position, quiz ->
+        quizDiscover = service.exécuter(limite = 50).mapIndexed { position, quiz ->
             CarteDiscover(
                 id = idPourLaCarte(quiz.titre, position),
                 catégorie = versCatégorie(quiz.catégorie),
