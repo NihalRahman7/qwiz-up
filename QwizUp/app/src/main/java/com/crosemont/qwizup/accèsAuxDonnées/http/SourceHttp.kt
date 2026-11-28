@@ -95,11 +95,11 @@ internal interface QuizApiService {
 
 // Les champs sont nullables : Gson ignore les types non nuls de Kotlin si le JSON est incomplet
 internal data class ReponseQuestions(
-    val data: List<QuestionApi>?
+    @SerializedName("data") val data: List<QuestionApi>?
 )
 
 internal data class QuestionApi(
-    val quizId: String?,
+    @SerializedName("quizId") val quizId: String?,
     @SerializedName("quizTitle") val quizTitre: String?,
     @SerializedName("category") val catégorie: String?
 )

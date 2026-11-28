@@ -1,12 +1,13 @@
 package com.crosemont.qwizup.presentation.discover
 
+import com.crosemont.qwizup.BuildConfig
 import com.crosemont.qwizup.domaine.service.ServiceFavoris
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.presentation.ModèleQuiz
-import com.crosemont.qwizup.accèsAuxDonnées.SourceBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisLocale
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsLocale
+import com.crosemont.qwizup.accèsAuxDonnées.http.SourceHttp
 import java.io.File
 
 /**
@@ -16,7 +17,7 @@ import java.io.File
 object FabriqueDécouvrir {
     fun créerPrésentateur(dossierDeLApp: File): ContratDécouvrir.IPrésentateurDécouvrir {
         // Quiz: source bidon pour l'instant, SourceHttp() plus tard
-        val obtenirQuiz = ObtenirQuiz(SourceBidon())
+        val obtenirQuiz = ObtenirQuiz(SourceHttp(cléApi = BuildConfig.QUIZ_API_KEY))
         val catalogue = ModèleQuiz(obtenirQuiz)
 
         // Favoris
