@@ -36,9 +36,10 @@ class ModèleQuizTest {
         val idCarte = modèle.obtenirQuizDiscover(null, "").single().id
 
         val àJouer = modèle.obtenirQuizÀJouer(idCarte)!!
+        val choix = àJouer.questions[0]
 
         assertEquals(listOf(TypeQuestion.CHOIX_MULTIPLE, TypeQuestion.VRAI_FAUX), àJouer.questions.map { it.type })
-        assertEquals(setOf(0), àJouer.questions[0].bonnesRéponses)
+        assertEquals(listOf("Un stockage"), choix.bonnesRéponses.map { choix.réponses[it] })
         assertEquals(setOf(0), àJouer.questions[1].bonnesRéponses)   // 0 = vrai
     }
 

@@ -7,10 +7,14 @@ import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.presentation.library.ContratLibrairie
 import java.text.Normalizer
+import kotlin.random.Random
 
 private const val PREMIER_ID_SANS_QUESTIONS = 1000
 
-class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
+class ModèleQuiz(
+    private val service: ObtenirQuiz = ObtenirQuiz(),
+    private val hasard: Random = Random.Default
+) {
 
     // Discover
     data class CarteDiscover(
@@ -221,18 +225,21 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
 
     /** Convertit une question du domaine pour le jeu. Null si le jeu ne peut pas l'afficher. */
     private fun versQuestionÀJouer(question: Question): QuestionCréer? {
-        val bonnes = question.réponses.indices.filter { question.réponses[it].estBonne }.toSet()
         return when (question.type) {
             // Le jeu a 4 boutons : de 2 à 4 réponses, avec au moins une bonne
-            TypeDeQuestion.CHOIX_MULTIPLE ->
-                if (question.réponses.size in 2..4 && bonnes.isNotEmpty())
-                    QuestionCréer(
-                        question.énoncé,
-                        ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE,
-                        question.réponses.map { it.texte },
-                        bonnes
-                    )
-                else null
+            TypeDeQuestion.CHOIX_MULTIPLE -> {
+                if (question.réponses.size !in 2..4 || question.réponses.none { it.estBonne }) return null
+
+                // Mélange les réponses
+                val mélangées = question.réponses.shuffled(hasard)
+                QuestionCréer(
+                    question.énoncé,
+                    ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE,
+                    mélangées.map { it.texte },
+                    mélangées.indices.filter { mélangées[it].estBonne }.toSet()
+                )
+            }
+
 
             // Le jeu attend {0} = vrai, {1} = faux
             TypeDeQuestion.VRAI_FAUX -> {
