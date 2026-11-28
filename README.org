@@ -34,6 +34,43 @@ L'application est séparée en trois couches. Chaque couche dépend seulement de
 - *Contrat* : les interfaces qui relient la vue et le présentateur, une par écran (ex. : =ContratDécouvrir=).
 - *Sources de données* : chaque source a une version « bidon » (données en mémoire, pour les tests) et, si besoin, une version « locale » (fichier sur l'appareil). Exemple : les favoris sont sauvegardés dans un fichier par =SourceFavorisLocale=.
 
+* Serveur
+
+L'application utilise un serveur réel : [[https://quizapi.io][QuizAPI]], une API REST publique de questions de quiz.
+
+- *Adresse de base :* =https://quizapi.io/api/v1/=
+- *Authentification :* en-tête =Authorization: Bearer <clé>= (voir « Configurer la clé de QuizAPI »)
+- *Format :* JSON
+
+** Route utilisée par l'application
+
+| Méthode | Route                              | Utilisation                                   |
+|---------+------------------------------------+-----------------------------------------------|
+| GET     | =/questions?limit=50&offset=0=     | Charger les quiz des écrans Découvrir et Librairie |
+
+L'API retourne des questions, pas des quiz. La source de données =SourceHttp= regroupe les questions par =quizId= et en fait des entités =Quiz= (titre, catégorie, nombre de questions). Le JSON et les erreurs réseau ne sortent jamais de cette source : à l'extérieur, on ne voit que des =Quiz= ou une =SourceDeDonnéesException=.
+
+** Collection Postman
+
+Le dossier =serveur/= contient la collection Postman =QuizApi Native=, avec des exemples de requêtes :
+
+| Requête                                  | Exemple                                  |
+|------------------------------------------+------------------------------------------|
+| Liste de toutes les questions            | =GET /questions=                         |
+| Liste avec une limite                    | =GET /questions?limit=50=                |
+| Liste avec une limite et la pagination   | =GET /questions?limit=10&offset=10=      |
+| Une catégorie                            | =GET /questions?category=DevOps=         |
+| Plusieurs catégories                     | =GET /questions?category=Linux,DevOps=   |
+| Liste par difficulté                     | =GET /questions?difficulty=EASY=         |
+| Liste par étiquette                      | =GET /questions?tags=docker=             |
+| Liste dans un ordre aléatoire            | =GET /questions?random=true&limit=5=     |
+
+Pour l'utiliser : dans Postman, *Import* → choisir le fichier, puis mettre sa propre clé dans l'onglet *Authorization* de la collection. Le fichier ne contient pas de clé.
+
+** Tests
+
+Les tests de =SourceHttp= n'appellent pas QuizAPI : ils utilisent un faux serveur local (=MockWebServer=) qui simule les réponses normales et les erreurs (401, 404, 500, JSON invalide, réponse vide, délai dépassé).
+
 * Lancer l'application
 
 1. Cloner le dépôt et ouvrir le dossier =QwizUp/= dans Android Studio (version Rabbit 2026.2 ou plus récente).
