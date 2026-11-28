@@ -3,7 +3,7 @@ package com.crosemont.qwizup.domaine.entites
 data class Question(
     val énoncé: String,
     val type: TypeDeQuestion,
-    val réponse: List<Réponse>
+    val réponses: List<Réponse>
 )
 
 data class Réponse(
