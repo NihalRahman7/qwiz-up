@@ -86,7 +86,7 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
             "histoire" -> ContratVuePrésentateur.CatégorieQuiz.HISTOIRE
             "langues" -> ContratVuePrésentateur.CatégorieQuiz.LANGUES
             "geographie" -> ContratVuePrésentateur.CatégorieQuiz.GÉOGRAPHIE
-            "informatique" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
+            "informatique", "linux", "devops", "code", "docker", "sql" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
             else -> ContratVuePrésentateur.CatégorieQuiz.AUTRE
         }
 
