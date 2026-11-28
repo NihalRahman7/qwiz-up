@@ -29,8 +29,18 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
     @Volatile
     private var quizDiscover: List<CarteDiscover> = emptyList()
 
+
     @Volatile
     private var quizParCarte: Map<Int, Quiz> = emptyMap()
+
+    /** Vrai une fois que les quiz ont été chargés au moins une fois. */
+    @Volatile
+    private var catalogueChargé = false
+
+    @Synchronized
+    fun chargerSiNécessaire(){
+        if (!catalogueChargé) chargerQuizDiscover()
+    }
 
     /**
      * Va chercher les quiz. L'appel est bloquant : c'est le présentateur qui le lance
@@ -51,6 +61,7 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
                 dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1)
             )
         }
+        catalogueChargé = true
     }
 
     /**
@@ -191,6 +202,8 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
 
     /** Un quiz chargé par la source (l'API), converti pour l'écran de jeu. Null s'il n'a aucune question jouable. */
     private fun quizApiÀJouer(quizId: Int): QuizCréer? {
+        if (quizId >= PREMIER_ID_SANS_QUESTIONS) chargerSiNécessaire()
+
         val quiz = quizParCarte[quizId] ?: return null
         val questions = quiz.questions.mapNotNull { versQuestionÀJouer(it) }
         if (questions.isEmpty()) return null
