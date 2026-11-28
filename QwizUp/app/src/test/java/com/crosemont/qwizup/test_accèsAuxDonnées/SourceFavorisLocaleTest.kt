@@ -1,4 +1,4 @@
-package com.crosemont.qwizup
+package com.crosemont.qwizup.test_accèsAuxDonnées
 
 import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisLocale
 import org.junit.After

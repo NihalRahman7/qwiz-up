@@ -1,4 +1,4 @@
-package com.crosemont.qwizup.test_API
+package com.crosemont.qwizup.test_accèsAuxDonnées.http
 
 import com.crosemont.qwizup.accèsAuxDonnées.http.SourceHttp
 import com.crosemont.qwizup.domaine.entites.TypeDeQuestion

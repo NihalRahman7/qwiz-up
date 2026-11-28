@@ -1,4 +1,4 @@
-package com.crosemont.qwizup
+package com.crosemont.qwizup.test_présentation.discover
 
 import com.crosemont.qwizup.domaine.entites.Quiz
 import com.crosemont.qwizup.domaine.entites.RésultatPartie

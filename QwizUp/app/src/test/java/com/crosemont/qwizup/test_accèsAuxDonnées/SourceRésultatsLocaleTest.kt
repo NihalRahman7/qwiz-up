@@ -1,7 +1,7 @@
-package com.crosemont.qwizup
+package com.crosemont.qwizup.test_accèsAuxDonnées
 
-import com.crosemont.qwizup.domaine.entites.RésultatPartie
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsLocale
+import com.crosemont.qwizup.domaine.entites.RésultatPartie
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
