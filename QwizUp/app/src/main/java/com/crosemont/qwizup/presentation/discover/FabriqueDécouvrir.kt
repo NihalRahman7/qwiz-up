@@ -8,6 +8,7 @@ import com.crosemont.qwizup.presentation.ModèleQuiz
 import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisLocale
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsLocale
 import com.crosemont.qwizup.accèsAuxDonnées.http.SourceHttp
+import com.crosemont.qwizup.presentation.CatalogueCommun
 import java.io.File
 
 /**
@@ -18,7 +19,7 @@ object FabriqueDécouvrir {
     fun créerPrésentateur(dossierDeLApp: File): ContratDécouvrir.IPrésentateurDécouvrir {
         // Quiz: source bidon pour l'instant, SourceHttp() plus tard
         val obtenirQuiz = ObtenirQuiz(SourceHttp(cléApi = BuildConfig.QUIZ_API_KEY))
-        val catalogue = ModèleQuiz(obtenirQuiz)
+        val catalogue = CatalogueCommun.modèleQuiz
 
         // Favoris
         val source = SourceFavorisLocale(File(dossierDeLApp, "favoris.txt"))
