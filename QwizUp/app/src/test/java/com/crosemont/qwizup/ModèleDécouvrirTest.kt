@@ -2,7 +2,8 @@ package com.crosemont.qwizup
 
 import com.crosemont.qwizup.domaine.entites.Quiz
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
-import com.crosemont.qwizup.domaine.service.ServiceFavoris
+import com.crosemont.qwizup.domaine.service.BasculerFavori
+import com.crosemont.qwizup.domaine.service.ObtenirFavoris
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
@@ -10,7 +11,7 @@ import com.crosemont.qwizup.presentation.ModèleQuiz
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir.MeilleurScore
 import com.crosemont.qwizup.presentation.discover.ModèleDécouvrir
 import com.crosemont.qwizup.accèsAuxDonnées.SourceDeDonnées
-import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisBidon
+import com.crosemont.qwizup.accèsAuxDonnées.SourceLocaleBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
@@ -22,7 +23,9 @@ import org.junit.Test
 class ModèleDécouvrirTest {
 
     private fun créerModèle(vararg favoris: String) =
-        ModèleDécouvrir(ServiceFavoris(SourceFavorisBidon(favoris.toSet())))
+        SourceLocaleBidon(favoris.toSet()).let { source ->
+            ModèleDécouvrir(ObtenirFavoris(source), BasculerFavori(source))
+        }
 
     private fun quizDe(modèle: ModèleDécouvrir, catégorie: CatégorieQuiz? = null, recherche: String = "") =
         runBlocking { modèle.obtenirQuiz(catégorie, recherche) }
@@ -113,7 +116,8 @@ class ModèleDécouvrirTest {
                 listOf(Quiz("Quiz de test", "Sciences", 3))
         }
         val modèle = ModèleDécouvrir(
-            ServiceFavoris(SourceFavorisBidon()),
+            ObtenirFavoris(SourceLocaleBidon()),
+            BasculerFavori(SourceLocaleBidon()),
             ModèleQuiz(ObtenirQuiz(source))
         )
 
@@ -122,7 +126,8 @@ class ModèleDécouvrirTest {
 
     private fun modèleAvecParties(vararg parties: RésultatPartie) =
         ModèleDécouvrir(
-            ServiceFavoris(SourceFavorisBidon()),
+            ObtenirFavoris(SourceLocaleBidon()),
+            BasculerFavori(SourceLocaleBidon()),
             serviceStatistiques = ServiceStatistiques(SourceRésultatsBidon(parties.toList()))
         )
 
