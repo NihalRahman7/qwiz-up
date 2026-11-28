@@ -4,7 +4,6 @@ import com.crosemont.qwizup.BuildConfig
 import com.crosemont.qwizup.domaine.service.ServiceFavoris
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
-import com.crosemont.qwizup.presentation.ModèleQuiz
 import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisLocale
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsLocale
 import com.crosemont.qwizup.accèsAuxDonnées.http.SourceHttp
