@@ -1,6 +1,7 @@
 package com.crosemont.qwizup.test_API
 
 import com.crosemont.qwizup.accèsAuxDonnées.http.SourceHttp
+import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
 import com.crosemont.qwizup.domaine.exceptions.SourceDeDonnéesException
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -149,5 +150,29 @@ class SourceHttpTest {
         )
 
         assertThrows(SourceDeDonnéesException::class.java) { créerSource().obtenirQuiz(10, 0) }
+    }
+
+    @Test
+    fun `Étant donné des questions avec leurs réponses lorsqu'on obtient les quiz, on obtient les questions avec la bonne réponse`() {
+        répondre(
+            corps = """
+            {"data": [
+              {"quizId": "quiz-a", "quizTitle": "Docker", "category": "DevOps",
+               "text": "Qu'est-ce qu'un volume?", "type": "MULTIPLE_CHOICE",
+               "answers": [
+                 {"text": "Un stockage persistant", "isCorrect": true},
+                 {"text": "Une image", "isCorrect": false}
+               ]},
+              {"quizId": "quiz-a", "quizTitle": "Docker", "category": "DevOps",
+               "text": "Question au type inconnu", "type": "DESSIN", "answers": []}
+            ]}
+        """.trimIndent()
+        )
+
+        val question = créerSource().obtenirQuiz(10, 0).single().questions.single()
+
+        assertEquals("Qu'est-ce qu'un volume?", question.énoncé)
+        assertEquals(TypeDeQuestion.CHOIX_MULTIPLE, question.type)
+        assertEquals(listOf(true, false), question.réponses.map { it.estBonne })
     }
 }
