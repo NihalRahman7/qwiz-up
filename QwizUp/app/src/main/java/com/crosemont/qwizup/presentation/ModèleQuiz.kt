@@ -1,12 +1,20 @@
 package com.crosemont.qwizup.presentation
 
-import com.crosemont.qwizup.accèsAuxDonnées.QuizÀJouerBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceQuizCréésBidon
-import com.crosemont.qwizup.domaine.service.ServiceQuiz
+import com.crosemont.qwizup.domaine.entites.Question
+import com.crosemont.qwizup.domaine.entites.Quiz
+import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
+import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.presentation.library.ContratLibrairie
 import java.text.Normalizer
+import kotlin.random.Random
 
-class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
+private const val PREMIER_ID_SANS_QUESTIONS = 1000
+
+class ModèleQuiz(
+    private val service: ObtenirQuiz = ObtenirQuiz(),
+    private val hasard: Random = Random.Default
+) {
 
     // Discover
     data class CarteDiscover(
@@ -17,36 +25,47 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
         val nbQuestions: Int,
         val dureeMinutes: Int,
         val estFavori: Boolean = false,
-        val quizIdApi: String = ""
     )
 
     /**
-     * Favoris de Découvrir (par identifiant de l'API)
-     */
-    private val favorisDiscover = mutableSetOf("bidon-1")
-
-    /**
-     * Liste remplie par le service
+     * Liste remplie par le cas d'utilisation ObtenirQuiz
      */
     @Volatile
     private var quizDiscover: List<CarteDiscover> = emptyList()
 
+
+    @Volatile
+    private var quizParCarte: Map<Int, Quiz> = emptyMap()
+
+    /** Vrai une fois que les quiz ont été chargés au moins une fois. */
+    @Volatile
+    private var catalogueChargé = false
+
+    @Synchronized
+    fun chargerSiNécessaire(){
+        if (!catalogueChargé) chargerQuizDiscover()
+    }
+
     /**
-     * Va chercher les quiz via la couche service (À appeler depuis une coroutine)
+     * Va chercher les quiz. L'appel est bloquant : c'est le présentateur qui le lance
+     * sur un fil d'arrière-plan.
      */
-    suspend fun chargerQuizDiscover() {
-        quizDiscover = service.obtenirQuiz().map { quiz ->
+    fun chargerQuizDiscover() {
+        val chargés = service.exécuter(limite = 50).mapIndexed { position, quiz ->
+            idPourLaCarte(quiz.titre, position) to quiz
+        }
+        quizParCarte = chargés.toMap()
+        quizDiscover = chargés.map { (id, quiz) ->
             CarteDiscover(
-                id = quiz.id,
+                id = id,
                 catégorie = versCatégorie(quiz.catégorie),
                 titre = quiz.titre,
                 description = quiz.description,
                 nbQuestions = quiz.nbQuestions,
-                dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1),
-                estFavori = quiz.quizIdApi in favorisDiscover,
-                quizIdApi = quiz.quizIdApi
+                dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1)
             )
         }
+        catalogueChargé = true
     }
 
     /**
@@ -67,13 +86,31 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
         }
     }
 
+    /**
+     * Les entités n'ont plus d'identifiant : la présentation numérote ses cartes elle-même.
+     * Pont temporaire : si le quiz a des questions à jouer (écran Créer ou quiz de Découvrir),
+     * la carte prend son numéro pour que l'écran de jeu trouve le bon quiz.
+     * Sinon, elle reçoit un numéro à part et l'écran de jeu affichera « bientôt disponible ».
+     */
+    private fun idPourLaCarte(titre: String, position: Int): Int {
+        val cléTitre = cléDeTitre(titre)
+        val jouables = SourceQuizCréésBidon.lireMaintenant() + quizDécouvrirÀJouer.values
+        return jouables.find { cléDeTitre(it.titre) == cléTitre }?.id
+            ?: (PREMIER_ID_SANS_QUESTIONS + position)
+    }
+
+    /**
+     * Compare les titres sans tenir compte des majuscules, des accents ni du type d'apostrophe.
+     * */
+    private fun cléDeTitre(titre: String): String = simplifier(titre.replace('’', '\''))
+
     private fun versCatégorie(texte: String): ContratVuePrésentateur.CatégorieQuiz =
         when (simplifier(texte)) {
             "sciences", "science" -> ContratVuePrésentateur.CatégorieQuiz.SCIENCES
             "histoire" -> ContratVuePrésentateur.CatégorieQuiz.HISTOIRE
             "langues" -> ContratVuePrésentateur.CatégorieQuiz.LANGUES
             "geographie" -> ContratVuePrésentateur.CatégorieQuiz.GÉOGRAPHIE
-            "informatique" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
+            "informatique", "linux", "devops", "code", "docker", "sql" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
             else -> ContratVuePrésentateur.CatégorieQuiz.AUTRE
         }
 
@@ -102,7 +139,7 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
         fun estComplete(): Boolean = texte.isNotBlank() && when (type) {
             // Au moins une bonne réponse cochée, et chaque réponse cochée doit être remplie
             ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE -> bonnesRéponses.isNotEmpty() &&
-                bonnesRéponses.all { réponses.getOrElse(it) { "" }.isNotBlank() }
+                    bonnesRéponses.all { réponses.getOrElse(it) { "" }.isNotBlank() }
             ContratVuePrésentateur.TypeQuestion.VRAI_FAUX -> true
             ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE -> réponseAttendue.isNotBlank()
         }
@@ -117,7 +154,8 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
         val accès: ContratVuePrésentateur.AccèsQuiz,
         val questions: List<QuestionCréer>,
         val estPublié: Boolean,
-        val categoriePerso: String = ""     // nom de la catégorie quand catégorie = AUTRE (ex. : Sport)
+        val categoriePerso: String = "",    // nom de la catégorie quand catégorie = AUTRE (ex. : Sport)
+        val code: String = ""
     )
 
     /**
@@ -133,7 +171,10 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
         val titre: String,
         val sousTitre: String,
         val badge: String?,
-        val typeBadge: ContratLibrairie.TypeBadge
+        val typeBadge: ContratLibrairie.TypeBadge,
+        val catégorie: ContratVuePrésentateur.CatégorieQuiz? = null,
+        val code: String? = null,
+        val estCréé: Boolean = false
     )
 
     /**
@@ -143,12 +184,18 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
     fun obternirCrees(): List<CarteLibrary> =
         SourceQuizCréésBidon.lireMaintenant().map { quiz ->
             val nb = quiz.questions.size
+            val questions = if (nb == 1) "1 question" else "$nb questions"
+            val accès = if (quiz.accès == ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE) "Public" else "Privé"
             CarteLibrary(
                 id = quiz.id,
                 titre = quiz.titre,
-                sousTitre = if (nb == 1) "1 question" else "$nb questions",
-                badge = null,
-                typeBadge = ContratLibrairie.TypeBadge.NOUVEAU   // pas affiché quand badge = null
+                // Un brouillon n'est encore visible par personne : pas de Public / Privé
+                sousTitre = if (quiz.estPublié) "$questions · $accès" else questions,
+                badge = if (quiz.estPublié) "Publié" else "Brouillon",
+                typeBadge = if (quiz.estPublié) ContratLibrairie.TypeBadge.SCORE else ContratLibrairie.TypeBadge.NOUVEAU,
+                catégorie = quiz.catégorie,
+                code = quiz.code.ifBlank { null },
+                estCréé = true
             )
         }
 
@@ -159,7 +206,7 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
      * le choix multiple et le vrai ou faux.
      */
     fun obtenirQuizÀJouer(quizId: Int): QuizCréer? =
-        (obtenirQuizCréer(quizId) ?: quizDécouvrirÀJouer[quizId])?.let { quiz ->   // aussi les quiz 4 et 5 de Découvrir
+        (obtenirQuizCréer(quizId) ?: quizDécouvrirÀJouer[quizId] ?: quizApiÀJouer(quizId))?.let { quiz ->   // aussi les quiz 4 et 5 de Découvrir
             quiz.copy(
                 questions = quiz.questions.filter {
                     it.type != ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE
@@ -167,6 +214,62 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
             )
         }
 
+    /** Un quiz chargé par la source (l'API), converti pour l'écran de jeu. Null s'il n'a aucune question jouable. */
+    private fun quizApiÀJouer(quizId: Int): QuizCréer? {
+        if (quizId >= PREMIER_ID_SANS_QUESTIONS) chargerSiNécessaire()
+
+        val quiz = quizParCarte[quizId] ?: return null
+        val questions = quiz.questions.mapNotNull { versQuestionÀJouer(it) }
+        if (questions.isEmpty()) return null
+        return QuizCréer(
+            id = quizId,
+            titre = quiz.titre,
+            description = quiz.description,
+            catégorie = versCatégorie(quiz.catégorie),
+            difficulté = ContratVuePrésentateur.Difficulté.MOYEN,
+            accès = ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
+            questions = questions,
+            estPublié = true
+        )
+    }
+
+    /** Convertit une question du domaine pour le jeu. Null si le jeu ne peut pas l'afficher. */
+    private fun versQuestionÀJouer(question: Question): QuestionCréer? {
+        return when (question.type) {
+            // Le jeu a 4 boutons : de 2 à 4 réponses, avec au moins une bonne
+            TypeDeQuestion.CHOIX_MULTIPLE -> {
+                if (question.réponses.size !in 2..4 || question.réponses.none { it.estBonne }) return null
+
+                // Mélange les réponses
+                val mélangées = question.réponses.shuffled(hasard)
+                QuestionCréer(
+                    question.énoncé,
+                    ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE,
+                    mélangées.map { it.texte },
+                    mélangées.indices.filter { mélangées[it].estBonne }.toSet()
+                )
+            }
+
+
+            // Le jeu attend {0} = vrai, {1} = faux
+            TypeDeQuestion.VRAI_FAUX -> {
+                val bonneRéponse = question.réponses.firstOrNull { it.estBonne }?.texte ?: return null
+                val indice = when (simplifier(bonneRéponse)) {
+                    "true", "vrai" -> 0
+                    "false", "faux" -> 1
+                    else -> return null
+                }
+                QuestionCréer(
+                    question.énoncé,
+                    ContratVuePrésentateur.TypeQuestion.VRAI_FAUX,
+                    bonnesRéponses = setOf(indice)
+                )
+            }
+
+            // Le jeu ne gère pas encore les réponses écrites
+            TypeDeQuestion.RÉPONSE_ÉCRITE -> null
+        }
+    }
 
     // Questions des quiz de Découvrir qui ne viennent pas de l'écran Créer (4 et 5)
     private fun choixDécouvrir(texte: String, réponses: List<String>, vararg bonnes: Int) =
@@ -207,14 +310,10 @@ class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
         )
     )
 
-    // Rejoindre (code à 6 chiffres donné par l'enseignant·e)
-    // Données codées en dur : chaque code ouvre un quiz (même numérotation que Créer)
-    private val codesQuiz = mapOf(
-        "111111" to 1,   // Le système solaire
-        "222222" to 2,   // Bases de Kotlin
-        "333333" to 3    // Capitales d'Europe
-    )
-
-    /** Retourne l'id du quiz qui correspond au code, ou null si le code n'existe pas. */
-    fun trouverQuizParCode(code: String): Int? = codesQuiz[code.trim()]
+    // Accueil : le code de 5 caractères que le quiz reçoit à sa publication (voir ServiceCréation)
+    /** Retourne l'id du quiz publié qui a ce code (majuscules ou minuscules), ou null s'il n'existe pas. */
+    fun trouverQuizParCode(code: String): Int? =
+        SourceQuizCréésBidon.lireMaintenant()
+            .find { it.estPublié && it.code.equals(code.trim(), ignoreCase = true) }
+            ?.id
 }

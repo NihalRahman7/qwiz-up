@@ -85,6 +85,12 @@
     <string name="creer_nouveau_sous_titre">Ajoute tes questions et réponses</string>
     <string name="creer_aucune_question_titre">Aucune question pour l\'instant</string>
     <string name="creer_aucune_question_texte">Ajoute ta première question : choix multiple, vrai ou faux, ou réponse écrite.</string>
+    <string name="creer_modifier_infos">Modifier les infos</string>
+    <string name="creer_toutes_completes">Toutes complètes</string>
+    <string name="creer_publier_quiz">Publier le quiz</string>
+    <string name="creer_garder_brouillon">Garder en brouillon (privé)</string>
+    <string name="creer_modifier_apres">Tu pourras le modifier après la publication.</string>
+    <string name="creer_resume_question_vide">Question sans texte</string>
     <string name="editeur_titre_nouveau">Nouveau quiz</string>
     <string name="editeur_titre_modifier">Modifier le quiz</string>
     <string name="editeur_fermer">Fermer</string>

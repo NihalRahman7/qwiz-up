@@ -79,6 +79,12 @@
     <string name="creer_nouveau_sous_titre">Add your questions and answers</string>
     <string name="creer_aucune_question_titre">No questions yet</string>
     <string name="creer_aucune_question_texte">Add your first question: multiple choice, true or false, or written answer.</string>
+    <string name="creer_modifier_infos">Edit details</string>
+    <string name="creer_toutes_completes">All complete</string>
+    <string name="creer_publier_quiz">Publish quiz</string>
+    <string name="creer_garder_brouillon">Keep as draft (private)</string>
+    <string name="creer_modifier_apres">You can still edit it after publishing.</string>
+    <string name="creer_resume_question_vide">Question without text</string>
     <string name="editeur_titre_nouveau">New quiz</string>
     <string name="editeur_titre_modifier">Edit quiz</string>
     <string name="editeur_fermer">Close</string>

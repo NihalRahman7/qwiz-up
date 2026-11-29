@@ -96,6 +96,13 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
 
     private lateinit var boutonAjouterQuestion: MaterialButton
 
+    // Étape 4 : résumé, état des questions et les deux boutons
+    private lateinit var carréRésuméCatégorie: ImageView
+    private lateinit var texteÉtatQuestions: TextView
+    private lateinit var listeRésuméQuestions: LinearLayout
+    private lateinit var boutonPublierQuiz: MaterialButton
+    private lateinit var rangéeÉtapes: View
+
     private val titresÉtapes = listOf(
         R.string.creer_etape_infos,
         R.string.creer_etape_questions,
@@ -225,6 +232,22 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         texteRésuméTitre = view.findViewById(R.id.text_resume_titre)
         texteRésuméDétails = view.findViewById(R.id.text_resume_details)
         texteRésuméQuestions = view.findViewById(R.id.text_resume_questions)
+        carréRésuméCatégorie = view.findViewById(R.id.carre_resume_categorie)
+        texteÉtatQuestions = view.findViewById(R.id.text_etat_questions)
+        listeRésuméQuestions = view.findViewById(R.id.liste_resume_questions)
+        boutonPublierQuiz = view.findViewById(R.id.button_publier_quiz)
+        rangéeÉtapes = view.findViewById(R.id.rangee_etapes)
+
+        // Étape 4 : le crayon ramène aux infos ; chaque gros bouton choisit « publier » ou non, puis enregistre
+        view.findViewById<MaterialButton>(R.id.button_modifier_infos).setOnClickListener { afficherÉtape(1) }
+        boutonPublierQuiz.setOnClickListener {
+            presentateur.surPublicationCochee(true)
+            presentateur.surEnregistrerClique()
+        }
+        view.findViewById<MaterialButton>(R.id.button_garder_brouillon).setOnClickListener {
+            presentateur.surPublicationCochee(false)
+            presentateur.surEnregistrerClique()
+        }
 
         boutonÉtapePrécédente.setOnClickListener { afficherÉtape(étape - 1) }
         boutonÉtapeSuivante.setOnClickListener { afficherÉtape(étape + 1) }
@@ -262,13 +285,18 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         }
         mettreÀJourEnTête()
 
-        // Retour pâle à l'étape 1 ; Suivant caché à l'étape 4, où on publie
+        // Retour pâle à l'étape 1 ; à l'étape 4, Retour / Suivant laissent la place à Publier et Brouillon
         boutonÉtapePrécédente.isEnabled = étape > 1
         boutonÉtapePrécédente.alpha = if (étape > 1) 1f else 0.5f
         boutonÉtapeSuivante.isVisible = étape < NB_ÉTAPES
         mettreÀJourSuivant()
+        rangéeÉtapes.isVisible = étape < NB_ÉTAPES
         zonePublier.isVisible = étape == NB_ÉTAPES
-        if (étape == NB_ÉTAPES) remplirRésumé()
+        if (étape == NB_ÉTAPES) {
+            // On demande au présentateur si le quiz peut être publié : il répond avec afficherBoutonEnregistrer
+            presentateur.surPublicationCochee(true)
+            remplirRésumé()
+        }
 
         défilement.scrollTo(0, 0)
     }
@@ -308,6 +336,27 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
             .joinToString(" · ")
 
         texteRésuméQuestions.text = texteNombreQuestions.text
+
+        // Carré de la catégorie choisie : sa couleur forte et son icône
+        val catégorieChoisie = chipsCategories.entries.find { it.value == groupeCategories.checkedChipId }?.key
+        if (catégorieChoisie != null) {
+            val (forte, _, icône) = styleCatégories.getValue(catégorieChoisie)
+            carréRésuméCatégorie.backgroundTintList = ColorStateList.valueOf(couleur(forte))
+            carréRésuméCatégorie.setImageResource(icône)
+        }
+
+        // Une ligne par question : son numéro et son texte, lus dans les cartes de l'étape 2
+        listeRésuméQuestions.removeAllViews()
+        cartesQuestions.forEachIndexed { i, carte ->
+            val ligne = layoutInflater.inflate(R.layout.item_resume_question, listeRésuméQuestions, false)
+            ligne.findViewById<TextView>(R.id.text_numero_resume).text = (i + 1).toString()
+            val texte = carte.findViewById<EditText>(R.id.saisie_question).text?.toString()?.trim().orEmpty()
+            ligne.findViewById<TextView>(R.id.text_question_resume).apply {
+                text = texte.ifEmpty { getString(R.string.creer_resume_question_vide) }
+                setTextColor(couleur(if (texte.isEmpty()) R.color.encre_secondaire else R.color.encre))
+            }
+            listeRésuméQuestions.addView(ligne)
+        }
     }
 
     /** Chaque puce prend la couleur de sa catégorie : pâle avec icône de couleur, forte et blanche une fois choisie. */
@@ -571,15 +620,32 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
     }
 
     override fun afficherBoutonEnregistrer(publier: Boolean, actif: Boolean, raison: ErreurEditeur?, numeroQuestion: Int) {
+        // L'ancien bouton (caché) suit toujours le présentateur
         boutonEnregistrer.setText(if (publier) R.string.editeur_publier else R.string.editeur_enregistrer_brouillon)
         boutonEnregistrer.isEnabled = actif
-        texteRaisonBouton.isVisible = raison != null
-        texteRaisonBouton.text = when (raison) {
-            ErreurEditeur.TITRE_VIDE -> getString(R.string.editeur_erreur_titre)
-            ErreurEditeur.CATEGORIE_VIDE -> getString(R.string.editeur_erreur_categorie)
-            ErreurEditeur.AUCUNE_QUESTION -> getString(R.string.editeur_erreur_questions)
-            ErreurEditeur.QUESTION_INCOMPLETE -> getString(R.string.editeur_erreur_question, numeroQuestion)
-            null -> ""
+        texteRaisonBouton.isVisible = false
+
+        // « Publier le quiz » et l'état des questions ne dépendent que de la réponse pour publier
+        if (!publier) return
+        boutonPublierQuiz.isEnabled = actif
+        boutonPublierQuiz.alpha = if (actif) 1f else 0.5f
+
+        if (actif) {
+            texteÉtatQuestions.text = getString(R.string.creer_toutes_completes)
+            texteÉtatQuestions.setTextColor(couleur(R.color.menthe_texte))
+            texteÉtatQuestions.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_completed, 0, 0, 0)
+            texteÉtatQuestions.compoundDrawableTintList = ColorStateList.valueOf(couleur(R.color.menthe_texte))
+        } else {
+            // Ce qui manque, avec les mêmes messages que l'ancien bouton
+            texteÉtatQuestions.text = when (raison) {
+                ErreurEditeur.TITRE_VIDE -> getString(R.string.editeur_erreur_titre)
+                ErreurEditeur.CATEGORIE_VIDE -> getString(R.string.editeur_erreur_categorie)
+                ErreurEditeur.AUCUNE_QUESTION -> getString(R.string.editeur_erreur_questions)
+                ErreurEditeur.QUESTION_INCOMPLETE -> getString(R.string.editeur_erreur_question, numeroQuestion)
+                null -> ""
+            }
+            texteÉtatQuestions.setTextColor(couleur(R.color.corail_texte))
+            texteÉtatQuestions.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
         }
     }
 

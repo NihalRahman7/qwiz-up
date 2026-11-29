@@ -1,12 +1,10 @@
 package com.crosemont.qwizup.presentation.discover
 
 import com.crosemont.qwizup.domaine.service.ServiceFavoris
-import com.crosemont.qwizup.domaine.service.ServiceQuiz
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
-import com.crosemont.qwizup.presentation.ModèleQuiz
-import com.crosemont.qwizup.accèsAuxDonnées.SourceBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisLocale
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsLocale
+import com.crosemont.qwizup.presentation.CatalogueCommun
 import java.io.File
 
 /**
@@ -14,10 +12,13 @@ import java.io.File
  * Chaque morceau reçoit le suivant de l'extérieur (injection de dépendance).
  */
 object FabriqueDécouvrir {
-    fun créerPrésentateur(dossierDeLApp: File): ContratDécouvrir.IPrésentateurDécouvrir {
-        // Quiz: source bidon pour l'instant, SourceQuizApi() plus tard
-        val serviceQuiz = ServiceQuiz(SourceBidon())
-        val catalogue = ModèleQuiz(serviceQuiz)
+    fun créerPrésentateur(dossierDeLApp: File): ContratDécouvrir.IPrésentateurDécouvrir =
+        PrésentateurDécouvrir(créerModèle(dossierDeLApp))
+
+    // Le modèle de Découvrir : aussi utilisé par l'écran Détail du quiz
+    fun créerModèle(dossierDeLApp: File): ContratDécouvrir.IModèleDécouvrir {
+        // Quiz : le catalogue partagé par tous les écrans (il passe par l'API)
+        val catalogue = CatalogueCommun.modèleQuiz
 
         // Favoris
         val source = SourceFavorisLocale(File(dossierDeLApp, "favoris.txt"))
@@ -27,7 +28,6 @@ object FabriqueDécouvrir {
         val sourceResultats = SourceRésultatsLocale(File(dossierDeLApp, SourceRésultatsLocale.NOM_FICHIER))
         val serviceStatistiques = ServiceStatistiques(sourceResultats)
 
-        val modèle = ModèleDécouvrir(service, catalogue, serviceStatistiques)
-        return PrésentateurDécouvrir(modèle)
+        return ModèleDécouvrir(service, catalogue, serviceStatistiques)
     }
 }

@@ -818,7 +818,7 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <!-- Résumé du quiz (rempli par le Fragment avec les champs des étapes 1 à 3) -->
+                <!-- Résumé : carré de la catégorie, titre, détails et crayon pour revenir aux infos -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -830,43 +830,114 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
 
-                        <TextView
-                            android:id="@+id/text_resume_titre"
-                            android:layout_width="wrap_content"
+                        <ImageView
+                            android:id="@+id/carre_resume_categorie"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_carre"
+                            android:backgroundTint="@color/categorie_sciences"
+                            android:importantForAccessibility="no"
+                            android:padding="14dp"
+                            android:src="@drawable/ic_couverture_sciences"
+                            app:tint="@color/white" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/figtree_extrabold"
-                            android:textColor="@color/encre"
-                            android:textSize="20sp"
-                            tools:text="La Révolution tranquille" />
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/text_resume_details"
-                            android:layout_width="wrap_content"
+                            <TextView
+                                android:id="@+id/text_resume_titre"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/figtree_extrabold"
+                                android:textColor="@color/encre"
+                                android:textSize="17sp"
+                                tools:text="La Révolution tranquille" />
+
+                            <TextView
+                                android:id="@+id/text_resume_details"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:fontFamily="@font/figtree_semibold"
+                                android:textColor="@color/encre_secondaire"
+                                android:textSize="13sp"
+                                tools:text="Histoire · Moyen · Public" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/button_modifier_infos"
+                            style="@style/Widget.Material3.Button.IconButton.Filled"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:contentDescription="@string/creer_modifier_infos"
+                            app:backgroundTint="@color/fond"
+                            app:cornerRadius="12dp"
+                            app:icon="@drawable/ic_modifier"
+                            app:iconTint="@color/encre" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Les questions : « 4 questions », l'état (complètes ou ce qui manque) et la liste numérotée -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="6dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/text_resume_questions"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree_extrabold"
+                                android:textColor="@color/encre"
+                                android:textSize="14sp"
+                                tools:text="4 questions" />
+
+                            <TextView
+                                android:id="@+id/text_etat_questions"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:drawablePadding="4dp"
+                                android:fontFamily="@font/figtree_bold"
+                                android:gravity="center_vertical"
+                                android:textSize="13sp"
+                                tools:text="@string/creer_toutes_completes" />
+                        </LinearLayout>
+
+                        <!-- Une ligne par question (remplie par le Fragment) -->
+                        <LinearLayout
+                            android:id="@+id/liste_resume_questions"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:fontFamily="@font/figtree_semibold"
-                            android:textColor="@color/encre_secondaire"
-                            android:textSize="14sp"
-                            tools:text="Histoire · Moyen · Public" />
-
-                        <TextView
-                            android:id="@+id/text_resume_questions"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:background="@drawable/bg_pastille"
-                            android:backgroundTint="@color/primaire_clair"
-                            android:fontFamily="@font/figtree_extrabold"
-                            android:paddingStart="10dp"
-                            android:paddingTop="5dp"
-                            android:paddingEnd="10dp"
-                            android:paddingBottom="5dp"
-                            android:textColor="@color/primaire_fonce"
-                            android:textSize="13sp"
-                            tools:text="4 questions" />
+                            android:orientation="vertical" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -890,53 +961,77 @@
         android:paddingEnd="20dp"
         android:paddingBottom="16dp">
 
-        <!-- Étape 4 seulement : publier ou garder en brouillon, puis enregistrer -->
+        <!-- Étape 4 seulement : « Publier le quiz » ou « Garder en brouillon » -->
         <LinearLayout
             android:id="@+id/zone_publier"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
             android:orientation="vertical"
             android:visibility="gone">
 
-            <!-- Case à cocher : publier le quiz ou le garder en brouillon -->
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/case_publier"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:fontFamily="@font/figtree_bold"
-                android:text="@string/editeur_case_publier"
-                android:textColor="@color/encre"
-                android:textSize="16sp"
-                app:buttonTint="@color/primaire" />
-
-            <!-- Un seul bouton : « Enregistrer le brouillon » ou « Publier » selon la case -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_enregistrer"
+                android:id="@+id/button_publier_quiz"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:fontFamily="@font/figtree_extrabold"
-                android:text="@string/editeur_enregistrer_brouillon"
-                android:textColor="@color/texte_bouton_principal"
+                android:text="@string/creer_publier_quiz"
                 android:textSize="16sp"
-                app:backgroundTint="@color/fond_bouton_principal"
-                app:cornerRadius="16dp" />
+                app:backgroundTint="@color/primaire"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_fleche_droite"
+                app:iconGravity="textEnd"
+                app:iconTint="@color/white" />
 
-            <!-- Explique pourquoi le bouton est gris -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_garder_brouillon"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/figtree_bold"
+                android:text="@string/creer_garder_brouillon"
+                android:textColor="@color/encre"
+                android:textSize="16sp"
+                app:backgroundTint="@color/white"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_cadenas"
+                app:iconGravity="textStart"
+                app:iconTint="@color/encre"
+                app:strokeColor="@color/bordure" />
+
             <TextView
-                android:id="@+id/text_raison_bouton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/figtree_semibold"
                 android:gravity="center"
+                android:text="@string/creer_modifier_apres"
                 android:textColor="@color/encre_secondaire"
-                android:textSize="13sp"
+                android:textSize="12sp" />
+
+            <!-- Anciens contrôles : cachés, le Fragment s'en sert encore -->
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/case_publier"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_enregistrer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_raison_bouton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- ← Retour / Suivant → : passent d'une étape à l'autre -->
+        <!-- ← Retour / Suivant → : passent d'une étape à l'autre (cachés à l'étape 4) -->
         <LinearLayout
+            android:id="@+id/rangee_etapes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
