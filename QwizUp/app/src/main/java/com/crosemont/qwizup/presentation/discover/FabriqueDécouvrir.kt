@@ -14,11 +14,7 @@ import java.io.File
  * Chaque morceau reçoit le suivant de l'extérieur (injection de dépendance).
  */
 object FabriqueDécouvrir {
-    fun créerPrésentateur(dossierDeLApp: File): ContratDécouvrir.IPrésentateurDécouvrir =
-        PrésentateurDécouvrir(créerModèle(dossierDeLApp))
-
-    // Le modèle de Découvrir : aussi utilisé par l'écran Détail du quiz
-    fun créerModèle(dossierDeLApp: File): ContratDécouvrir.IModèleDécouvrir {
+    fun créerPrésentateur(dossierDeLApp: File): ContratDécouvrir.IPrésentateurDécouvrir {
         // Quiz: source bidon pour l'instant, SourceQuizApi() plus tard
         val serviceQuiz = ServiceQuiz(SourceBidon())
         val catalogue = ModèleQuiz(serviceQuiz)
@@ -31,6 +27,7 @@ object FabriqueDécouvrir {
         val sourceResultats = SourceRésultatsLocale(File(dossierDeLApp, SourceRésultatsLocale.NOM_FICHIER))
         val serviceStatistiques = ServiceStatistiques(sourceResultats)
 
-        return ModèleDécouvrir(service, catalogue, serviceStatistiques)
+        val modèle = ModèleDécouvrir(service, catalogue, serviceStatistiques)
+        return PrésentateurDécouvrir(modèle)
     }
 }

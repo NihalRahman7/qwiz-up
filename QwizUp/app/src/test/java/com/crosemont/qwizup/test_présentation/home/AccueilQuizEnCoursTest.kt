@@ -1,4 +1,4 @@
-package com.crosemont.qwizup
+package com.crosemont.qwizup.test_présentation.home
 
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
