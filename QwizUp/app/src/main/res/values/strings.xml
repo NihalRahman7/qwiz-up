@@ -240,6 +240,9 @@
     <string name="profil_deconnexion">Me déconnecter</string>
     <string name="profil_erreur">Impossible de charger ton profil.</string>
     <string name="profil_identifiant_sans_courriel">\@%1$s</string>
+    <string name="profil_confirmer_deconnexion_titre">Te déconnecter?</string>
+    <string name="profil_confirmer_deconnexion_message">Tu devras te reconnecter pour retrouver ton profil et tes quiz.</string>
+    <string name="profil_deconnexion_court">Déconnecter</string>
 
     <!-- Modifier mon profil -->
     <string name="modifier_titre">Modifier mon profil</string>

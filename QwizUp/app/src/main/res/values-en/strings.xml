@@ -234,6 +234,9 @@
     <string name="profil_deconnexion">Log out</string>
     <string name="profil_erreur">Could not load your profile.</string>
     <string name="profil_identifiant_sans_courriel">\@%1$s</string>
+    <string name="profil_confirmer_deconnexion_titre">Log out?</string>
+    <string name="profil_confirmer_deconnexion_message">You\'ll need to log in again to get your profile and quizzes back.</string>
+    <string name="profil_deconnexion_court">Log out</string>
 
     <!-- Modifier mon profil -->
     <string name="modifier_titre">Edit my profile</string>
