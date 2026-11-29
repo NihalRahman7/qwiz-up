@@ -15,6 +15,7 @@ import com.crosemont.qwizup.presentation.create.ContratCréer.IVueCréer
 import com.crosemont.qwizup.presentation.create.ContratCréer.OngletCreer
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class FragmentCreate : Fragment(R.layout.fragment_create), IVueCréer {
 
@@ -38,6 +39,11 @@ class FragmentCreate : Fragment(R.layout.fragment_create), IVueCréer {
             .setOnClickListener { presentateur.surNouveauQuizClique() }
         ongletBrouillons.setOnClickListener { presentateur.surOngletClique(OngletCreer.BROUILLONS) }
         ongletPublies.setOnClickListener { presentateur.surOngletClique(OngletCreer.PUBLIES) }
+
+        // « Tous mes quiz » : ouvre l'onglet Librairie, comme si on le touchait dans la barre du bas
+        view.findViewById<View>(R.id.carte_tous_mes_quiz).setOnClickListener {
+            requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav).selectedItemId = R.id.libraryFragment
+        }
 
         presentateur.attacherVue(this)
     }
@@ -86,7 +92,8 @@ class FragmentCreate : Fragment(R.layout.fragment_create), IVueCréer {
                 else R.string.creer_liste_vide_publies
             )
             setTextColor(ContextCompat.getColor(requireContext(), R.color.encre_secondaire))
-            setPadding(0, 32, 0, 8)
+            val marge = (16 * resources.displayMetrics.density).toInt()
+            setPadding(marge, marge, marge, marge)
         }
         listeQuiz.addView(texte)
     }

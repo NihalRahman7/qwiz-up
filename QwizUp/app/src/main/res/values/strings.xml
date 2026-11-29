@@ -269,6 +269,12 @@
     <string name="creer_resume_sans_titre">Quiz sans titre</string>
     <string name="creer_aide_autre">Avec « Autre », un champ apparaît pour préciser la catégorie.</string>
     <string name="editeur_code_aide">Chaque quiz reçoit un code de 5 caractères (lettres et chiffres) quand tu le publies. Tu le retrouves dans Librairie → Mes quiz.</string>
+    <string name="creer_hero_titre">Crée ton propre quiz</string>
+    <string name="creer_hero_texte">Quatre étapes courtes. Tu reçois un code à partager quand tu publies.</string>
+    <string name="creer_reprendre_brouillon">Reprendre un brouillon</string>
+    <string name="creer_tous_mes_quiz">Tous mes quiz</string>
+    <string name="creer_tous_mes_quiz_texte">Codes et quiz publiés dans Librairie</string>
+
 
     <string name="publie_titre">Ton quiz est publié</string>
     <string name="publie_sous_titre">« %1$s » est publié. Partage le code avec ta classe.</string>

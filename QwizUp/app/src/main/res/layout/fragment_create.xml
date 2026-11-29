@@ -1,9 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?><!-- Écran Créer : titre, bouton Nouveau quiz, onglets Brouillons / Publiés et liste des quiz -->
+<?xml version="1.0" encoding="utf-8"?><!-- Onglet Créer : carte violette pour un nouveau quiz, brouillons à reprendre, lien vers Librairie -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/fond"
     tools:context=".presentation.create.FragmentCreate">
 
     <LinearLayout
@@ -12,146 +13,242 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Titre -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/figtree_extrabold"
-            android:text="@string/nav_create"
-            android:textColor="@color/encre"
-            android:textSize="26sp" />
-
-        <!-- Bouton Nouveau quiz : grande carte verte -->
+        <!-- Carte violette : titre, les 4 étapes et le bouton Nouveau quiz -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/button_nouveau_quiz"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:clickable="true"
-            android:focusable="true"
             app:cardBackgroundColor="@color/primaire"
-            app:cardCornerRadius="18dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="18dp">
+                android:orientation="vertical"
+                android:padding="20dp">
 
-                <!-- Rond pâle avec le + -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:cardBackgroundColor="#29FFFFFF"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:text="@string/creer_hero_titre"
+                    android:textColor="@color/white"
+                    android:textSize="26sp" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_add"
-                        app:tint="@color/white" />
-                </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/figtree_medium"
+                    android:lineSpacingExtra="2sp"
+                    android:text="@string/creer_hero_texte"
+                    android:textColor="@color/primaire_clair"
+                    android:textSize="15sp" />
+
+                <!-- Les 4 étapes, en 2 rangées -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_carre"
+                        android:backgroundTint="@color/primaire_moyen"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@drawable/bg_carre"
+                            android:backgroundTint="@color/white"
+                            android:fontFamily="@font/figtree_extrabold"
+                            android:gravity="center"
+                            android:text="1"
+                            android:textColor="@color/primaire_fonce"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/figtree_bold"
+                            android:text="@string/creer_onglet_infos"
+                            android:textColor="@color/white"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="8dp"
+                        android:layout_height="0dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_carre"
+                        android:backgroundTint="@color/primaire_moyen"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@drawable/bg_carre"
+                            android:backgroundTint="@color/white"
+                            android:fontFamily="@font/figtree_extrabold"
+                            android:gravity="center"
+                            android:text="2"
+                            android:textColor="@color/primaire_fonce"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/figtree_bold"
+                            android:text="@string/creer_onglet_questions"
+                            android:textColor="@color/white"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/figtree_extrabold"
-                        android:text="@string/creer_nouveau_quiz"
-                        android:textColor="@color/white"
-                        android:textSize="18sp" />
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_carre"
+                        android:backgroundTint="@color/primaire_moyen"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="8dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                        <TextView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@drawable/bg_carre"
+                            android:backgroundTint="@color/white"
+                            android:fontFamily="@font/figtree_extrabold"
+                            android:gravity="center"
+                            android:text="3"
+                            android:textColor="@color/primaire_fonce"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/figtree_bold"
+                            android:text="@string/creer_onglet_options"
+                            android:textColor="@color/white"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="8dp"
+                        android:layout_height="0dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/creer_nouveau_sous_titre"
-                        android:textColor="#D9FFFFFF"
-                        android:textSize="13sp" />
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_carre"
+                        android:backgroundTint="@color/primaire_moyen"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@drawable/bg_carre"
+                            android:backgroundTint="@color/white"
+                            android:fontFamily="@font/figtree_extrabold"
+                            android:gravity="center"
+                            android:text="4"
+                            android:textColor="@color/primaire_fonce"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/figtree_bold"
+                            android:text="@string/creer_onglet_publier"
+                            android:textColor="@color/white"
+                            android:textSize="14sp" />
+                    </LinearLayout>
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_nouveau_quiz"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="16dp"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:text="@string/creer_nouveau_quiz"
+                    android:textColor="@color/encre"
+                    android:textSize="16sp"
+                    app:backgroundTint="@color/corail"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_fleche_droite"
+                    app:iconGravity="textEnd"
+                    app:iconTint="@color/encre" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Onglets : fond gris clair, l'onglet choisi est une pastille blanche avec une ombre -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="@font/figtree_extrabold"
+            android:text="@string/creer_reprendre_brouillon"
+            android:textColor="@color/encre"
+            android:textSize="18sp" />
+
+        <!-- Anciens onglets Brouillons / Publiés : cachés (le Fragment s'en sert encore).
+             Le présentateur commence sur Brouillons ; les quiz publiés sont dans Librairie. -->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/groupe_onglets_creer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_onglet_brouillons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_onglet_publies"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Une carte blanche avec les brouillons (remplie par le présentateur) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:cardBackgroundColor="@color/bordure"
-            app:cardCornerRadius="14dp"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/groupe_onglets_creer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="4dp"
-                app:checkedButton="@id/button_onglet_brouillons"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/button_onglet_brouillons"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:stateListAnimator="@animator/elevation_onglet"
-                    android:text="@string/creer_onglet_brouillons_defaut"
-                    android:textColor="@color/texte_onglet"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/fond_onglet"
-                    app:cornerRadius="12dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/button_onglet_publies"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:stateListAnimator="@animator/elevation_onglet"
-                    android:text="@string/creer_onglet_publies_defaut"
-                    android:textColor="@color/texte_onglet"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/fond_onglet"
-                    app:cornerRadius="12dp" />
-
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Une seule carte blanche qui contient la liste, avec une ligne entre chaque quiz -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/bordure"
-            app:strokeWidth="1dp">
-
-            <!-- Liste des quiz de l'onglet choisi (remplie par le présentateur) -->
             <LinearLayout
                 android:id="@+id/liste_quiz"
                 android:layout_width="match_parent"
@@ -159,6 +256,71 @@
                 android:divider="@drawable/divider_liste"
                 android:orientation="vertical"
                 android:showDividers="middle" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Lien vers Librairie, où sont les quiz publiés et leurs codes -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/carte_tous_mes_quiz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/bordure"
+            app:strokeWidth="1.5dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_carre"
+                    android:backgroundTint="@color/primaire_clair"
+                    android:importantForAccessibility="no"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_library"
+                    app:tint="@color/primaire" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/figtree_extrabold"
+                        android:text="@string/creer_tous_mes_quiz"
+                        android:textColor="@color/encre"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/figtree_semibold"
+                        android:text="@string/creer_tous_mes_quiz_texte"
+                        android:textColor="@color/encre_secondaire"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/encre_secondaire" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>

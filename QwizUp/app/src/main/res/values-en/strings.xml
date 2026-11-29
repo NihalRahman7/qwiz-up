@@ -263,6 +263,11 @@
     <string name="creer_resume_sans_titre">Untitled quiz</string>
     <string name="creer_aide_autre">With “Other”, a field appears to name the category.</string>
     <string name="editeur_code_aide">Each quiz gets a 5-character code (letters and numbers) when you publish it. You can find it in Library → My quizzes.</string>
+    <string name="creer_hero_titre">Create your own quiz</string>
+    <string name="creer_hero_texte">Four short steps. You get a code to share when you publish.</string>
+    <string name="creer_reprendre_brouillon">Pick up a draft</string>
+    <string name="creer_tous_mes_quiz">All my quizzes</string>
+    <string name="creer_tous_mes_quiz_texte">Codes and published quizzes in Library</string>
 
     <string name="publie_titre">Your quiz is published</string>
     <string name="publie_sous_titre">“%1$s” is published. Share the code with your class.</string>

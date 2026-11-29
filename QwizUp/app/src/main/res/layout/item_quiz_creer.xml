@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><!-- Une ligne de la liste de Créer : titre, nombre de questions et bouton Continuer / Modifier -->
+<?xml version="1.0" encoding="utf-8"?><!-- Une ligne de la liste de Créer : carré du brouillon, titre, nombre de questions et bouton Continuer / Modifier -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -6,14 +6,22 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="14dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="14dp">
+    android:padding="14dp">
+
+    <ImageView
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_carre"
+        android:backgroundTint="@color/categorie_autre"
+        android:importantForAccessibility="no"
+        android:padding="12dp"
+        android:src="@drawable/ic_modifier"
+        app:tint="@color/white" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -21,35 +29,38 @@
             android:id="@+id/text_titre_quiz"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/figtree_extrabold"
             android:textColor="@color/encre"
             android:textSize="16sp"
-            android:textStyle="bold"
-            tools:text="Le système solaire" />
+            tools:text="Les fractions" />
 
         <TextView
             android:id="@+id/text_details_quiz"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            android:fontFamily="@font/figtree_semibold"
             android:textColor="@color/encre_secondaire"
             android:textSize="13sp"
-            tools:text="5 questions" />
+            tools:text="2 questions" />
     </LinearLayout>
 
-    <!-- Bouton arrondi « Continuer » ou « Modifier » -->
+    <!-- Bouton « Continuer » ou « Modifier » -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_continuer"
-        style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="wrap_content"
-        android:layout_height="40dp"
+        android:layout_height="44dp"
+        android:fontFamily="@font/figtree_bold"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
         android:textColor="@color/encre"
         android:textSize="14sp"
-        android:textStyle="bold"
-        app:cornerRadius="20dp"
-        app:strokeColor="@color/bordure"
+        app:backgroundTint="@color/fond"
+        app:cornerRadius="12dp"
+        app:icon="@drawable/ic_modifier"
+        app:iconSize="16dp"
+        app:iconTint="@color/encre"
         tools:text="@string/creer_continuer" />
 </LinearLayout>
