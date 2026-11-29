@@ -1,9 +1,9 @@
 package com.crosemont.qwizup.test_présentation.library
 
-import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisBidon
+import com.crosemont.qwizup.accèsAuxDonnées.SourceLocaleBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
-import com.crosemont.qwizup.domaine.service.ServiceFavoris
+import com.crosemont.qwizup.domaine.service.ObtenirFavoris
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.presentation.library.ContratLibrairie.OngletLibrairie
 import com.crosemont.qwizup.presentation.library.ContratLibrairie.TypeBadge
@@ -31,7 +31,7 @@ class QuizComplétésTest {
     // Le catalogue par défaut contient les quiz créés : 1 = Le système solaire (5 questions)
     private fun cartesComplétés(vararg parties: RésultatPartie) = runBlocking {
         ModèleLibrairie(
-            ServiceFavoris(SourceFavorisBidon(emptySet())),
+            ObtenirFavoris(SourceLocaleBidon(emptySet())),
             serviceStatistiques = service(*parties)
         ).obtenirQuiz(OngletLibrairie.COMPLÉTÉS)
     }

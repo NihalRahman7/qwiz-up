@@ -1,8 +1,7 @@
 package com.crosemont.qwizup.accèsAuxDonnées
 
-/** Source « bidon » : simule la vraie source en gardant les favoris en mémoire. */
-
-class SourceFavorisBidon(favorisDeDépart: Set<String> = emptySet()) : SourceFavoris {
+/** Source « bidon » : simule le stockage sur l'appareil en gardant les données en mémoire. */
+class SourceLocaleBidon(favorisDeDépart: Set<String> = emptySet()) : SourceDeDonnéesLocale {
 
     private var favoris = favorisDeDépart
 
