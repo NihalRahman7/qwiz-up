@@ -1,4 +1,4 @@
-package com.crosemont.qwizup
+package com.crosemont.qwizup.test_domaine
 
 import com.crosemont.qwizup.accèsAuxDonnées.SourceBidon
 import com.crosemont.qwizup.domaine.entites.Quiz

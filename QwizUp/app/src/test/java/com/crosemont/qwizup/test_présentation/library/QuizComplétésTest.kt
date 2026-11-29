@@ -1,4 +1,4 @@
-package com.crosemont.qwizup
+package com.crosemont.qwizup.test_présentation.library
 
 import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon

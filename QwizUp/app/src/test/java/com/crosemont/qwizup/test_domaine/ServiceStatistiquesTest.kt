@@ -1,4 +1,4 @@
-package com.crosemont.qwizup
+package com.crosemont.qwizup.test_domaine
 
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
 import com.crosemont.qwizup.domaine.service.ServiceException
