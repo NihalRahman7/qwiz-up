@@ -270,4 +270,14 @@
     <string name="creer_aide_autre">Avec « Autre », un champ apparaît pour préciser la catégorie.</string>
     <string name="editeur_code_aide">Chaque quiz reçoit un code de 5 caractères (lettres et chiffres) quand tu le publies. Tu le retrouves dans Librairie → Mes quiz.</string>
 
+    <string name="publie_titre">Ton quiz est publié</string>
+    <string name="publie_sous_titre">« %1$s » est publié. Partage le code avec ta classe.</string>
+    <string name="publie_code_classe">Code pour ta classe</string>
+    <string name="publie_copier">Copier</string>
+    <string name="publie_copie">Copié</string>
+    <string name="publie_partager">Partager</string>
+    <string name="publie_message_partage">Joue à mon quiz « %1$s » sur QwizUp avec le code %2$s</string>
+    <string name="publie_voir_librairie">Voir dans Librairie</string>
+    <string name="publie_retour_accueil">Retour à l\'accueil</string>
+
 </resources>

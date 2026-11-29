@@ -264,4 +264,14 @@
     <string name="creer_aide_autre">With “Other”, a field appears to name the category.</string>
     <string name="editeur_code_aide">Each quiz gets a 5-character code (letters and numbers) when you publish it. You can find it in Library → My quizzes.</string>
 
+    <string name="publie_titre">Your quiz is published</string>
+    <string name="publie_sous_titre">“%1$s” is published. Share the code with your class.</string>
+    <string name="publie_code_classe">Code for your class</string>
+    <string name="publie_copier">Copy</string>
+    <string name="publie_copie">Copied</string>
+    <string name="publie_partager">Share</string>
+    <string name="publie_message_partage">Play my quiz “%1$s” on QwizUp with the code %2$s</string>
+    <string name="publie_voir_librairie">View in Library</string>
+    <string name="publie_retour_accueil">Back to home</string>
+
 </resources>

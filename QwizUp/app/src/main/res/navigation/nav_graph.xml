@@ -89,6 +89,34 @@
             android:name="quizId"
             android:defaultValue="-1"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_editeur_vers_publie"
+            app:destination="@id/quizPublieFragment"
+            app:popUpTo="@id/editeurQuizFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/quizPublieFragment"
+        android:name="com.crosemont.qwizup.presentation.create.FragmentQuizPublié"
+        android:label="fragment_quiz_publie"
+        tools:layout="@layout/fragment_quiz_publie">
+        <argument
+            android:name="titre"
+            android:defaultValue=""
+            app:argType="string" />
+        <argument
+            android:name="code"
+            android:defaultValue=""
+            app:argType="string" />
+        <action
+            android:id="@+id/action_publie_vers_accueil"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/homeFragment" />
+        <action
+            android:id="@+id/action_publie_vers_librairie"
+            app:destination="@id/libraryFragment"
+            app:popUpTo="@id/homeFragment" />
     </fragment>
 
     <fragment

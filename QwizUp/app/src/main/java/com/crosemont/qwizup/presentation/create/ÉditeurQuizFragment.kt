@@ -646,8 +646,12 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
     }
 
     override fun confirmerPublication(titre: String, code: String) {
-        Toast.makeText(requireContext(), getString(R.string.editeur_publie_ok, titre), Toast.LENGTH_SHORT).show()
-        findNavController().popBackStack()
+        // Ouvre l'écran « Ton quiz est publié » avec le titre et le code
+        val arguments = Bundle().apply {
+            putString("titre", titre)
+            putString("code", code)
+        }
+        findNavController().navigate(R.id.action_editeur_vers_publie, arguments)
     }
 
     override fun demanderConfirmationSuppression(index: Int) {
