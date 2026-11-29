@@ -4,12 +4,11 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="16dp"
+    android:layout_marginTop="14dp"
     app:cardBackgroundColor="@color/white"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/bordure"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -30,10 +29,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:letterSpacing="0.06"
-                android:textColor="@color/primaire"
+                android:fontFamily="@font/figtree_extrabold"
+                android:textColor="@color/primaire_fonce"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                tools:text="QUESTION 1" />
+                tools:text="QUESTION 1 SUR 4" />
 
             <ImageButton
                 android:id="@+id/button_supprimer_question"
@@ -154,125 +153,193 @@
             <LinearLayout
                 android:id="@+id/ligne_reponse_1"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="58dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_reponse"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="12dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp">
 
-                <com.google.android.material.checkbox.MaterialCheckBox
-                    android:id="@+id/case_reponse_1"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:buttonTint="@color/primaire" />
+                <!-- Lettre de la réponse dans un carré de couleur -->
+                <TextView
+                    android:id="@+id/lettre_reponse_1"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_carre"
+                    android:backgroundTint="@color/corail"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="A"
+                    android:textColor="@color/encre"
+                    android:textSize="14sp" />
 
                 <EditText
                     android:id="@+id/saisie_reponse_1"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
+                    android:fontFamily="@font/figtree_semibold"
                     android:importantForAutofill="no"
                     android:inputType="textCapSentences"
                     android:maxLines="1"
                     android:textColor="@color/encre"
                     android:textSize="16sp"
                     tools:hint="Réponse A" />
+
+                <!-- Case à droite : verte quand c'est une bonne réponse -->
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/case_reponse_1"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:buttonTint="@color/menthe" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/ligne_reponse_2"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="58dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_reponse"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="12dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp">
 
-                <com.google.android.material.checkbox.MaterialCheckBox
-                    android:id="@+id/case_reponse_2"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:buttonTint="@color/primaire" />
+                <!-- Lettre de la réponse dans un carré de couleur -->
+                <TextView
+                    android:id="@+id/lettre_reponse_2"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_carre"
+                    android:backgroundTint="@color/soleil"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="B"
+                    android:textColor="@color/encre"
+                    android:textSize="14sp" />
 
                 <EditText
                     android:id="@+id/saisie_reponse_2"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
+                    android:fontFamily="@font/figtree_semibold"
                     android:importantForAutofill="no"
                     android:inputType="textCapSentences"
                     android:maxLines="1"
                     android:textColor="@color/encre"
                     android:textSize="16sp"
-                    tools:hint="Réponse A" />
+                    tools:hint="Réponse B" />
+
+                <!-- Case à droite : verte quand c'est une bonne réponse -->
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/case_reponse_2"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:buttonTint="@color/menthe" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/ligne_reponse_3"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="58dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_reponse"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="12dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp">
 
-                <com.google.android.material.checkbox.MaterialCheckBox
-                    android:id="@+id/case_reponse_3"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:buttonTint="@color/primaire" />
+                <!-- Lettre de la réponse dans un carré de couleur -->
+                <TextView
+                    android:id="@+id/lettre_reponse_3"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_carre"
+                    android:backgroundTint="@color/menthe"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="C"
+                    android:textColor="@color/encre"
+                    android:textSize="14sp" />
 
                 <EditText
                     android:id="@+id/saisie_reponse_3"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
+                    android:fontFamily="@font/figtree_semibold"
                     android:importantForAutofill="no"
                     android:inputType="textCapSentences"
                     android:maxLines="1"
                     android:textColor="@color/encre"
                     android:textSize="16sp"
-                    tools:hint="Réponse A" />
+                    tools:hint="Réponse C" />
+
+                <!-- Case à droite : verte quand c'est une bonne réponse -->
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/case_reponse_3"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:buttonTint="@color/menthe" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/ligne_reponse_4"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="58dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_reponse"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="12dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp">
 
-                <com.google.android.material.checkbox.MaterialCheckBox
-                    android:id="@+id/case_reponse_4"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:buttonTint="@color/primaire" />
+                <!-- Lettre de la réponse dans un carré de couleur -->
+                <TextView
+                    android:id="@+id/lettre_reponse_4"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_carre"
+                    android:backgroundTint="@color/primaire_clair"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="D"
+                    android:textColor="@color/encre"
+                    android:textSize="14sp" />
 
                 <EditText
                     android:id="@+id/saisie_reponse_4"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
+                    android:fontFamily="@font/figtree_semibold"
                     android:importantForAutofill="no"
                     android:inputType="textCapSentences"
                     android:maxLines="1"
                     android:textColor="@color/encre"
                     android:textSize="16sp"
-                    tools:hint="Réponse A" />
+                    tools:hint="Réponse D" />
+
+                <!-- Case à droite : verte quand c'est une bonne réponse -->
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/case_reponse_4"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:buttonTint="@color/menthe" />
             </LinearLayout>
 
         </LinearLayout>

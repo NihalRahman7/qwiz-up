@@ -186,7 +186,7 @@ class PrésentateurÉditeur(
                 val id = withContext(filArrièrePlan) { modèle.sauvegarderQuiz(aSauvegarder) }
                 quiz = aSauvegarder.copy(id = id)
                 quizInitial = quiz
-                if (quiz.estPublié) vue?.confirmerPublication(quiz.titre)
+                if (quiz.estPublié) vue?.confirmerPublication(quiz.titre, "")
                 else vue?.confirmerSauvegarde()
             } finally {
                 enregistrementEnCours = false

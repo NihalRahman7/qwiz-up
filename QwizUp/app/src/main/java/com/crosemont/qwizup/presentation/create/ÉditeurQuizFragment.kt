@@ -15,6 +15,7 @@ import androidx.activity.addCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
@@ -95,6 +96,11 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
     private lateinit var carteAucuneQuestion: View
 
     private lateinit var boutonAjouterQuestion: MaterialButton
+
+    // Étape 2 : une seule question visible à la fois, choisie avec les boutons 1 2 3 4
+    private var questionAffichée = 0
+    private var nombreAvant = 0
+    private lateinit var rangéeNumérosQuestions: LinearLayout
 
     // Étape 4 : résumé, état des questions et les deux boutons
     private lateinit var carréRésuméCatégorie: ImageView
@@ -193,6 +199,10 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         boutonAjouterQuestion.setOnClickListener { presentateur.surAjouterQuestionClique() }
         // La carte vide a son propre bouton, qui fait la même chose
         carteAucuneQuestion = view.findViewById(R.id.carte_aucune_question)
+        rangéeNumérosQuestions = view.findViewById(R.id.rangee_numeros_questions)
+        // Le + de la rangée fait la même chose que l'ancien bouton « Ajouter une question »
+        view.findViewById<MaterialButton>(R.id.button_plus_question)
+            .setOnClickListener { presentateur.surAjouterQuestionClique() }
         view.findViewById<MaterialButton>(R.id.button_ajouter_premiere_question)
             .setOnClickListener { presentateur.surAjouterQuestionClique() }
         casePublier = view.findViewById(R.id.case_publier)
@@ -249,8 +259,15 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
             presentateur.surEnregistrerClique()
         }
 
-        boutonÉtapePrécédente.setOnClickListener { afficherÉtape(étape - 1) }
-        boutonÉtapeSuivante.setOnClickListener { afficherÉtape(étape + 1) }
+        // À l'étape 2, Retour / Suivant passent d'abord d'une question à l'autre
+        boutonÉtapePrécédente.setOnClickListener {
+            if (étape == 2 && questionAffichée > 0) montrerQuestion(questionAffichée - 1)
+            else afficherÉtape(étape - 1)
+        }
+        boutonÉtapeSuivante.setOnClickListener {
+            if (étape == 2 && questionAffichée < cartesQuestions.size - 1) montrerQuestion(questionAffichée + 1)
+            else afficherÉtape(étape + 1)
+        }
         saisieTitre.doAfterTextChanged { mettreÀJourSuivant() }
         colorerPucesCatégories(view)
         afficherÉtape(1)
@@ -290,6 +307,7 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         boutonÉtapePrécédente.alpha = if (étape > 1) 1f else 0.5f
         boutonÉtapeSuivante.isVisible = étape < NB_ÉTAPES
         mettreÀJourSuivant()
+        mettreÀJourTextesBoutons()
         rangéeÉtapes.isVisible = étape < NB_ÉTAPES
         zonePublier.isVisible = étape == NB_ÉTAPES
         if (étape == NB_ÉTAPES) {
@@ -310,6 +328,34 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         }
         boutonÉtapeSuivante.isEnabled = actif
         boutonÉtapeSuivante.alpha = if (actif) 1f else 0.5f
+    }
+
+    /** À l'étape 2 : « ← Question 1 » et « Question 3 → ». Aux autres étapes : « Retour » et « Suivant ». */
+    private fun mettreÀJourTextesBoutons() {
+        val dansLesQuestions = étape == 2
+        boutonÉtapePrécédente.text =
+            if (dansLesQuestions && questionAffichée > 0) getString(R.string.creer_question_courte, questionAffichée)
+            else getString(R.string.creer_retour)
+        boutonÉtapeSuivante.text =
+            if (dansLesQuestions && questionAffichée < cartesQuestions.size - 1) getString(R.string.creer_question_courte, questionAffichée + 2)
+            else getString(R.string.creer_suivant)
+    }
+
+    /** Affiche seulement la question demandée (les autres cartes sont cachées, pas supprimées). */
+    private fun montrerQuestion(index: Int) {
+        questionAffichée = index.coerceIn(0, (cartesQuestions.size - 1).coerceAtLeast(0))
+        cartesQuestions.forEachIndexed { i, carte -> carte.isVisible = i == questionAffichée }
+
+        // Le bouton de la question affichée est violet, les autres blancs
+        rangéeNumérosQuestions.children.forEachIndexed { i, vue ->
+            val bouton = vue as MaterialButton
+            val choisi = i == questionAffichée
+            bouton.backgroundTintList = ColorStateList.valueOf(couleur(if (choisi) R.color.primaire else R.color.white))
+            bouton.setTextColor(couleur(if (choisi) R.color.white else R.color.encre))
+            bouton.strokeColor = ColorStateList.valueOf(couleur(if (choisi) R.color.primaire else R.color.bordure))
+        }
+        mettreÀJourTextesBoutons()
+        défilement.scrollTo(0, 0)
     }
 
     /** « Nouveau quiz · Étape 1 sur 4 » et le titre de l'étape. */
@@ -527,19 +573,41 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
             val choisie = i in bonnesRéponses
             carte.findViewById<CompoundButton>(casesReponses[i]).isChecked = choisie
             val fond = carte.findViewById<View>(lignesReponses[i]).background.mutate() as GradientDrawable
-            fond.setColor(couleur(if (choisie) R.color.primaire_clair else R.color.white))
+            // Bonne réponse : contour vert, comme dans le canevas
+            fond.setColor(couleur(R.color.white))
             fond.setStroke(
                 (2 * resources.displayMetrics.density).toInt(),
-                couleur(if (choisie) R.color.primaire else R.color.bordure)
+                couleur(if (choisie) R.color.menthe else R.color.bordure)
             )
         }
     }
 
     override fun afficherNombreQuestions(nombre: Int) {
         texteNombreQuestions.text = resources.getQuantityString(R.plurals.editeur_nombre_questions, nombre, nombre)
-        // Aucune question : la carte vide remplace le bouton du bas
+        // Aucune question : la carte vide s'affiche (le + de la rangée reste là)
         carteAucuneQuestion.isVisible = nombre == 0
-        boutonAjouterQuestion.isVisible = nombre > 0
+        boutonAjouterQuestion.isVisible = false
+
+        // « QUESTION 2 SUR 4 » sur chaque carte
+        cartesQuestions.forEachIndexed { i, carte ->
+            carte.findViewById<TextView>(R.id.text_numero_question).text =
+                getString(R.string.creer_question_sur, i + 1, nombre)
+        }
+
+        // Les boutons 1 2 3 4 : un par question
+        rangéeNumérosQuestions.removeAllViews()
+        repeat(nombre) { i ->
+            val bouton = layoutInflater.inflate(R.layout.item_numero_question, rangéeNumérosQuestions, false) as MaterialButton
+            bouton.text = (i + 1).toString()
+            bouton.contentDescription = getString(R.string.creer_question_courte, i + 1)
+            bouton.setOnClickListener { montrerQuestion(i) }
+            rangéeNumérosQuestions.addView(bouton)
+        }
+
+        // Une question vient d'être ajoutée : on l'affiche. Sinon on reste sur la même.
+        if (nombre > nombreAvant && nombreAvant > 0) questionAffichée = nombre - 1
+        nombreAvant = nombre
+        montrerQuestion(questionAffichée)
         mettreÀJourSuivant()
     }
 
@@ -562,6 +630,7 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
     }
 
     override fun afficherErreurQuestion(numero: Int) {
+        montrerQuestion(numero - 1)
         Toast.makeText(requireContext(), getString(R.string.editeur_erreur_question, numero), Toast.LENGTH_SHORT).show()
         cartesQuestions.getOrNull(numero - 1)?.findViewById<EditText>(R.id.saisie_question)?.requestFocus()
     }
@@ -576,7 +645,7 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         findNavController().popBackStack()
     }
 
-    override fun confirmerPublication(titre: String) {
+    override fun confirmerPublication(titre: String, code: String) {
         Toast.makeText(requireContext(), getString(R.string.editeur_publie_ok, titre), Toast.LENGTH_SHORT).show()
         findNavController().popBackStack()
     }

@@ -91,6 +91,8 @@
     <string name="creer_garder_brouillon">Garder en brouillon (privé)</string>
     <string name="creer_modifier_apres">Tu pourras le modifier après la publication.</string>
     <string name="creer_resume_question_vide">Question sans texte</string>
+    <string name="creer_question_courte">Question %1$d</string>
+    <string name="creer_question_sur">QUESTION %1$d SUR %2$d</string>
     <string name="editeur_titre_nouveau">Nouveau quiz</string>
     <string name="editeur_titre_modifier">Modifier le quiz</string>
     <string name="editeur_fermer">Fermer</string>

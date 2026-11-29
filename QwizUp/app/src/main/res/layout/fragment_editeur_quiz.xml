@@ -424,7 +424,43 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <!-- Les questions (remplies par le présentateur) -->
+                <!-- Boutons 1 2 3 4 (remplis par le Fragment) et + pour ajouter une question -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/rangee_numeros_questions"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/button_plus_question"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:contentDescription="@string/editeur_ajouter_question"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:padding="0dp"
+                            app:cornerRadius="14dp"
+                            app:icon="@drawable/ic_add"
+                            app:iconGravity="textStart"
+                            app:iconPadding="0dp"
+                            app:iconTint="@color/primaire"
+                            app:strokeColor="@color/primaire"
+                            app:strokeWidth="1.5dp" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <!-- Les questions (remplies par le présentateur) : une seule est visible à la fois -->
                 <LinearLayout
                     android:id="@+id/liste_questions"
                     android:layout_width="match_parent"
@@ -491,6 +527,7 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_ajouter_question"
                     style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"
