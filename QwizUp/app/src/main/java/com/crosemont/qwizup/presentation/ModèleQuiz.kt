@@ -1,13 +1,20 @@
 package com.crosemont.qwizup.presentation
 
 import com.crosemont.qwizup.accèsAuxDonnées.SourceQuizCréésBidon
+import com.crosemont.qwizup.domaine.entites.Question
+import com.crosemont.qwizup.domaine.entites.Quiz
+import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.presentation.library.ContratLibrairie
 import java.text.Normalizer
+import kotlin.random.Random
 
 private const val PREMIER_ID_SANS_QUESTIONS = 1000
 
-class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
+class ModèleQuiz(
+    private val service: ObtenirQuiz = ObtenirQuiz(),
+    private val hasard: Random = Random.Default
+) {
 
     // Discover
     data class CarteDiscover(
@@ -27,14 +34,30 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
     private var quizDiscover: List<CarteDiscover> = emptyList()
 
 
+    @Volatile
+    private var quizParCarte: Map<Int, Quiz> = emptyMap()
+
+    /** Vrai une fois que les quiz ont été chargés au moins une fois. */
+    @Volatile
+    private var catalogueChargé = false
+
+    @Synchronized
+    fun chargerSiNécessaire(){
+        if (!catalogueChargé) chargerQuizDiscover()
+    }
+
     /**
      * Va chercher les quiz. L'appel est bloquant : c'est le présentateur qui le lance
      * sur un fil d'arrière-plan.
      */
     fun chargerQuizDiscover() {
-        quizDiscover = service.exécuter().mapIndexed { position, quiz ->
+        val chargés = service.exécuter(limite = 50).mapIndexed { position, quiz ->
+            idPourLaCarte(quiz.titre, position) to quiz
+        }
+        quizParCarte = chargés.toMap()
+        quizDiscover = chargés.map { (id, quiz) ->
             CarteDiscover(
-                id = idPourLaCarte(quiz.titre, position),
+                id = id,
                 catégorie = versCatégorie(quiz.catégorie),
                 titre = quiz.titre,
                 description = quiz.description,
@@ -42,6 +65,7 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
                 dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1)
             )
         }
+        catalogueChargé = true
     }
 
     /**
@@ -86,7 +110,7 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
             "histoire" -> ContratVuePrésentateur.CatégorieQuiz.HISTOIRE
             "langues" -> ContratVuePrésentateur.CatégorieQuiz.LANGUES
             "geographie" -> ContratVuePrésentateur.CatégorieQuiz.GÉOGRAPHIE
-            "informatique" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
+            "informatique", "linux", "devops", "code", "docker", "sql" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
             else -> ContratVuePrésentateur.CatégorieQuiz.AUTRE
         }
 
@@ -172,7 +196,7 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
      * le choix multiple et le vrai ou faux.
      */
     fun obtenirQuizÀJouer(quizId: Int): QuizCréer? =
-        (obtenirQuizCréer(quizId) ?: quizDécouvrirÀJouer[quizId])?.let { quiz ->   // aussi les quiz 4 et 5 de Découvrir
+        (obtenirQuizCréer(quizId) ?: quizDécouvrirÀJouer[quizId] ?: quizApiÀJouer(quizId))?.let { quiz ->   // aussi les quiz 4 et 5 de Découvrir
             quiz.copy(
                 questions = quiz.questions.filter {
                     it.type != ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE
@@ -180,6 +204,62 @@ class ModèleQuiz(private val service: ObtenirQuiz = ObtenirQuiz()) {
             )
         }
 
+    /** Un quiz chargé par la source (l'API), converti pour l'écran de jeu. Null s'il n'a aucune question jouable. */
+    private fun quizApiÀJouer(quizId: Int): QuizCréer? {
+        if (quizId >= PREMIER_ID_SANS_QUESTIONS) chargerSiNécessaire()
+
+        val quiz = quizParCarte[quizId] ?: return null
+        val questions = quiz.questions.mapNotNull { versQuestionÀJouer(it) }
+        if (questions.isEmpty()) return null
+        return QuizCréer(
+            id = quizId,
+            titre = quiz.titre,
+            description = quiz.description,
+            catégorie = versCatégorie(quiz.catégorie),
+            difficulté = ContratVuePrésentateur.Difficulté.MOYEN,
+            accès = ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
+            questions = questions,
+            estPublié = true
+        )
+    }
+
+    /** Convertit une question du domaine pour le jeu. Null si le jeu ne peut pas l'afficher. */
+    private fun versQuestionÀJouer(question: Question): QuestionCréer? {
+        return when (question.type) {
+            // Le jeu a 4 boutons : de 2 à 4 réponses, avec au moins une bonne
+            TypeDeQuestion.CHOIX_MULTIPLE -> {
+                if (question.réponses.size !in 2..4 || question.réponses.none { it.estBonne }) return null
+
+                // Mélange les réponses
+                val mélangées = question.réponses.shuffled(hasard)
+                QuestionCréer(
+                    question.énoncé,
+                    ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE,
+                    mélangées.map { it.texte },
+                    mélangées.indices.filter { mélangées[it].estBonne }.toSet()
+                )
+            }
+
+
+            // Le jeu attend {0} = vrai, {1} = faux
+            TypeDeQuestion.VRAI_FAUX -> {
+                val bonneRéponse = question.réponses.firstOrNull { it.estBonne }?.texte ?: return null
+                val indice = when (simplifier(bonneRéponse)) {
+                    "true", "vrai" -> 0
+                    "false", "faux" -> 1
+                    else -> return null
+                }
+                QuestionCréer(
+                    question.énoncé,
+                    ContratVuePrésentateur.TypeQuestion.VRAI_FAUX,
+                    bonnesRéponses = setOf(indice)
+                )
+            }
+
+            // Le jeu ne gère pas encore les réponses écrites
+            TypeDeQuestion.RÉPONSE_ÉCRITE -> null
+        }
+    }
 
     // Questions des quiz de Découvrir qui ne viennent pas de l'écran Créer (4 et 5)
     private fun choixDécouvrir(texte: String, réponses: List<String>, vararg bonnes: Int) =
