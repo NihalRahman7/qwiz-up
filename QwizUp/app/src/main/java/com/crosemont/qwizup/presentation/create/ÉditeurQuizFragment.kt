@@ -37,6 +37,8 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import android.widget.RadioButton
+import com.google.android.material.card.MaterialCardView
 
 class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉditeur {
 
@@ -61,6 +63,14 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
     private lateinit var boutonEnregistrer: MaterialButton
     private lateinit var texteRaisonBouton: TextView
 
+    private lateinit var carteAccèsPublic: MaterialCardView
+
+    private lateinit var carteAccèsPrivé: MaterialCardView
+
+    private lateinit var radioAccèsPublic: RadioButton
+
+    private lateinit var radioAccèsPrivé: RadioButton
+
     // Une carte par question, dans l'ordre
     private val cartesQuestions = mutableListOf<View>()
 
@@ -81,6 +91,10 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
     private lateinit var texteRésuméTitre: TextView
     private lateinit var texteRésuméDétails: TextView
     private lateinit var texteRésuméQuestions: TextView
+
+    private lateinit var carteAucuneQuestion: View
+
+    private lateinit var boutonAjouterQuestion: MaterialButton
 
     private val titresÉtapes = listOf(
         R.string.creer_etape_infos,
@@ -168,13 +182,24 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
             view.findViewById<MaterialButton>(id).setOnClickListener { presentateur.surAccesClique(accès) }
         }
 
-        view.findViewById<MaterialButton>(R.id.button_ajouter_question)
+        boutonAjouterQuestion = view.findViewById(R.id.button_ajouter_question)
+        boutonAjouterQuestion.setOnClickListener { presentateur.surAjouterQuestionClique() }
+        // La carte vide a son propre bouton, qui fait la même chose
+        carteAucuneQuestion = view.findViewById(R.id.carte_aucune_question)
+        view.findViewById<MaterialButton>(R.id.button_ajouter_premiere_question)
             .setOnClickListener { presentateur.surAjouterQuestionClique() }
         casePublier = view.findViewById(R.id.case_publier)
         boutonEnregistrer = view.findViewById(R.id.button_enregistrer)
         texteRaisonBouton = view.findViewById(R.id.text_raison_bouton)
         casePublier.setOnCheckedChangeListener { _, cochee -> presentateur.surPublicationCochee(cochee) }
         boutonEnregistrer.setOnClickListener { presentateur.surEnregistrerClique() }
+        // Les deux grandes cartes Public / Privé appellent la même méthode que l'ancienne barre
+        carteAccèsPublic = view.findViewById(R.id.carte_acces_public)
+        carteAccèsPrivé = view.findViewById(R.id.carte_acces_prive)
+        radioAccèsPublic = view.findViewById(R.id.radio_acces_public)
+        radioAccèsPrivé = view.findViewById(R.id.radio_acces_prive)
+        carteAccèsPublic.setOnClickListener { presentateur.surAccesClique(AccèsQuiz.TOUT_LE_MONDE) }
+        carteAccèsPrivé.setOnClickListener { presentateur.surAccesClique(AccèsQuiz.AVEC_CODE) }
 
         // La barre du bas de l'app est cachée ici : on garde nos boutons au-dessus de la barre système
         val barreActions = view.findViewById<LinearLayout>(R.id.barre_actions)
@@ -203,6 +228,7 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
 
         boutonÉtapePrécédente.setOnClickListener { afficherÉtape(étape - 1) }
         boutonÉtapeSuivante.setOnClickListener { afficherÉtape(étape + 1) }
+        saisieTitre.doAfterTextChanged { mettreÀJourSuivant() }
         colorerPucesCatégories(view)
         afficherÉtape(1)
 
@@ -240,10 +266,22 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         boutonÉtapePrécédente.isEnabled = étape > 1
         boutonÉtapePrécédente.alpha = if (étape > 1) 1f else 0.5f
         boutonÉtapeSuivante.isVisible = étape < NB_ÉTAPES
+        mettreÀJourSuivant()
         zonePublier.isVisible = étape == NB_ÉTAPES
         if (étape == NB_ÉTAPES) remplirRésumé()
 
         défilement.scrollTo(0, 0)
+    }
+
+    /** À l'étape 1, « Suivant » reste gris tant que le titre est vide. */
+    private fun mettreÀJourSuivant() {
+        val actif = when (étape) {
+            1 -> !saisieTitre.text.isNullOrBlank()
+            2 -> cartesQuestions.isNotEmpty()
+            else -> true
+        }
+        boutonÉtapeSuivante.isEnabled = actif
+        boutonÉtapeSuivante.alpha = if (actif) 1f else 0.5f
     }
 
     /** « Nouveau quiz · Étape 1 sur 4 » et le titre de l'étape. */
@@ -293,6 +331,15 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         }
     }
 
+    /** La carte choisie a un contour violet et son bouton radio coché ; l'autre a un contour gris. */
+    private fun colorerCartesAccès(accès: AccèsQuiz) {
+        val publicChoisi = accès == AccèsQuiz.TOUT_LE_MONDE
+        radioAccèsPublic.isChecked = publicChoisi
+        radioAccèsPrivé.isChecked = !publicChoisi
+        carteAccèsPublic.strokeColor = couleur(if (publicChoisi) R.color.primaire else R.color.bordure)
+        carteAccèsPrivé.strokeColor = couleur(if (publicChoisi) R.color.bordure else R.color.primaire)
+    }
+
     // ----- IVueÉditeur : infos du quiz -----
 
     override fun afficherEnTete(nouveauQuiz: Boolean) {
@@ -339,6 +386,7 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         texteAideAcces.setText(
             if (accès == AccèsQuiz.AVEC_CODE) R.string.editeur_acces_code_aide else R.string.editeur_acces_tous_aide
         )
+        colorerCartesAccès(accès)
     }
 
     // ----- IVueÉditeur : questions -----
@@ -440,6 +488,10 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
 
     override fun afficherNombreQuestions(nombre: Int) {
         texteNombreQuestions.text = resources.getQuantityString(R.plurals.editeur_nombre_questions, nombre, nombre)
+        // Aucune question : la carte vide remplace le bouton du bas
+        carteAucuneQuestion.isVisible = nombre == 0
+        boutonAjouterQuestion.isVisible = nombre > 0
+        mettreÀJourSuivant()
     }
 
     // ----- IVueÉditeur : erreurs et actions -----

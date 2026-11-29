@@ -77,6 +77,8 @@
     <string name="creer_onglet_brouillons_defaut">Drafts</string>
     <string name="creer_onglet_publies_defaut">Published</string>
     <string name="creer_nouveau_sous_titre">Add your questions and answers</string>
+    <string name="creer_aucune_question_titre">No questions yet</string>
+    <string name="creer_aucune_question_texte">Add your first question: multiple choice, true or false, or written answer.</string>
     <string name="editeur_titre_nouveau">New quiz</string>
     <string name="editeur_titre_modifier">Edit quiz</string>
     <string name="editeur_fermer">Close</string>

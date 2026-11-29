@@ -83,6 +83,8 @@
     <string name="creer_onglet_brouillons_defaut">Brouillons</string>
     <string name="creer_onglet_publies_defaut">Publiés</string>
     <string name="creer_nouveau_sous_titre">Ajoute tes questions et réponses</string>
+    <string name="creer_aucune_question_titre">Aucune question pour l\'instant</string>
+    <string name="creer_aucune_question_texte">Ajoute ta première question : choix multiple, vrai ou faux, ou réponse écrite.</string>
     <string name="editeur_titre_nouveau">Nouveau quiz</string>
     <string name="editeur_titre_modifier">Modifier le quiz</string>
     <string name="editeur_fermer">Fermer</string>
