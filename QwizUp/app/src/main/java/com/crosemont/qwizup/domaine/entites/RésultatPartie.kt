@@ -6,7 +6,7 @@ data class RésultatPartie(
     val quizId: Int,
     val score: Int, // nombre de bonnes réponses
     val total: Int, // nombre de questions
-    val date: LocalDate // jour où la partie a été jouée
+    val dateSecondes: Long // moment de la partie
 )
 
 data class Statistiques(
