@@ -9,7 +9,7 @@ import java.time.ZoneId
 /**
  * Calcule les statistiques du joueur et enregistre ses parties.
  * La source est fournie de l'extérieur, par son interface.
- * La date du jour aussi, pour pouvoir la fixer dans les tests.
+ * Le moment du présent aussi, pour pouvoir la fixer dans les tests.
  */
 class ServiceStatistiques(
     private val source: SourceRésultats,
