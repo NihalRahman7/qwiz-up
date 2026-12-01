@@ -1,7 +1,5 @@
 package com.crosemont.qwizup.domaine.entites
 
-import java.time.LocalDate
-
 data class RésultatPartie(
     val quizId: Int,
     val score: Int, // nombre de bonnes réponses

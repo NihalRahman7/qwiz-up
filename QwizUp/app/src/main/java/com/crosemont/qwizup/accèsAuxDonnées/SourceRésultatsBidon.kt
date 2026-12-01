@@ -1,7 +1,6 @@
 package com.crosemont.qwizup.accèsAuxDonnées
 
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
-import java.time.LocalDate
 
 /**
  * Source « bidon » : des résultats codés en dur, gardés en mémoire seulement.
