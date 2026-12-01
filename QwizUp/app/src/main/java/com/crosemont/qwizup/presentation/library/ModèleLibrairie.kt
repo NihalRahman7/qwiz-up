@@ -16,10 +16,6 @@ class ModèleLibrairie(
     private val serviceStatistiques: ServiceStatistiques = ServiceStatistiques(SourceRésultatsBidon(emptyList())),
 ) : ContratLibrairie.IModèleLibrairie {
 
-    /** Prévient le rechargement des quiz (et une requête à l'API) à chaque ouverture de l'onglet Favoris. */
-    @Volatile
-    private var catalogueChargé = false
-
     override suspend fun obtenirQuiz(onglet: OngletLibrairie): List<CarteLibrary> =
         when (onglet) {
             OngletLibrairie.FAVORIS -> obtenirCartesFavoris()
@@ -48,10 +44,7 @@ class ModèleLibrairie(
 
     private fun obtenirCartesFavoris(): List<CarteLibrary> {
         val favoris = obtenirFavoris.exécuter()
-        if (!catalogueChargé) {
-            catalogue.chargerQuizDiscover()   // les quiz viennent de ObtenirQuiz
-            catalogueChargé = true
-        }
+        catalogue.chargerSiNécessaire()
         return catalogue.obtenirQuizDiscover(null, "")
             .filter { it.titre in favoris }
             .map { quiz ->
