@@ -3,7 +3,8 @@ package com.crosemont.qwizup.domaine.service
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
 import com.crosemont.qwizup.domaine.entites.Statistiques
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultats
-import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * Calcule les statistiques du joueur et enregistre ses parties.
@@ -12,7 +13,8 @@ import java.time.LocalDate
  */
 class ServiceStatistiques(
     private val source: SourceRésultats,
-    private val aujourdhui: () -> LocalDate = { LocalDate.now() }
+    private val fuseau: ZoneId = ZoneId.systemDefault(),
+    private val maintenant: () -> Long = { System.currentTimeMillis() / 1000 }
 ) {
 
     fun obtenirStatistiques(): Statistiques {
@@ -32,7 +34,7 @@ class ServiceStatistiques(
         lireRésultats()
             .reversed()                          // la dernière partie ajoutée en premier
             .filter { it.score == it.total }     // toutes les bonnes réponses
-            .sortedByDescending { it.date }      // le jour le plus récent en premier
+            .sortedByDescending { it.dateSecondes }      // le jour le plus récent en premier
             .map { it.quizId }
             .distinct()                          // un quiz réussi deux fois compte une fois
 
@@ -42,7 +44,7 @@ class ServiceStatistiques(
         if (score !in 0..total) throw ServiceException("Le score doit être entre 0 et $total")
 
         try {
-            source.ajouterRésultat(RésultatPartie(quizId, score, total, aujourdhui()))
+            source.ajouterRésultat(RésultatPartie(quizId, score, total, maintenant()))
         } catch (e: Exception) {
             throw ServiceException("Impossible de sauvegarder le résultat")
         }
@@ -63,16 +65,16 @@ class ServiceStatistiques(
 
     // Compte les jours consécutifs joués, en reculant à partir d'aujourd'hui
     private fun calculerSérie(résultats: List<RésultatPartie>): Int {
-        val joursJoues = résultats.map { it.date }.toSet()
+        val joursJoués = résultats.map { jourLocal(it.dateSecondes) }.toSet()
 
-        var jour = aujourdhui()
+        var jour = jourLocal(maintenant())
         // Pas encore joué aujourd'hui : la série d'hier compte encore
-        if (jour !in joursJoues) jour = jour.minusDays(1)
+        if (jour !in joursJoués) jour--
 
         var série = 0
-        while (jour in joursJoues) {
+        while (jour in joursJoués) {
             série++
-            jour = jour.minusDays(1)
+            jour--
         }
         return série
     }
@@ -83,4 +85,8 @@ class ServiceStatistiques(
         if (totalQuestions == 0) return 0
         return resultats.sumOf { it.score } * 100 / totalQuestions
     }
+
+    // Le numéro du jour, dans le fuseau du joueur, d'un moment donné en secondes UTC.
+    private fun jourLocal(secondes: Long): Long =
+        Instant.ofEpochSecond(secondes).atZone(fuseau).toLocalDate().toEpochDay()
 }
