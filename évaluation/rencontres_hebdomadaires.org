@@ -129,21 +129,30 @@
 
 * Semaine 14
 
-- Date:
-- Heure de début:
-- Heure de fin:
+- Date: 30 novembre 2026
+- Heure de début: 18h00
+- Heure de fin: 19h00
 - Présences :
-  1. 
-  2. 
-  3. 
-  4. 
+  1. Montel Hountondji
+  2. Nihal Rahman
+  3. Aratus Thamidson
+  4. Joseph Allan Lupez
 
 - Avancements de la semaine :
-  -
-    
-- Problèmes envisagés
-  - 
+  - Connexion à la vraie API QuizAPI avec une source HTTP et une clé par membre dans local.properties
+  - Les quiz de l'API se jouent dans l'écran de jeu, avec les réponses placées au hasard
+  - Collection Postman du serveur QuizAPI dans le dossier serveur/ 
+  - Jeux qui fonctionnent depuis la Librairie et un seul chargement du catalogue partagé 
+  - Corrections du prof sur les favoris : cas d'utilisation ObtenirFavoris et BasculerFavori, et SourceFichier, une source par mécanisme 
+  - Découvrir affiche une carte par quiz de l'API, retrait des quiz écrits en dur, recherche par catégorie dans la couche données 
+  - Refonte du design : nouvelle palette, pages Accueil, Découvrir, Détail, Librairie et Créer refaites 
+  - Dates des résultats en secondes UTC au lieu de LocalDate, comme demandé par le prof 
 
+- Problèmes envisagés
+  - Les catégories de QuizAPI sont surtout techniques : les thèmes Sciences, Histoire, Langues et Géographie ont peu ou pas de quiz
+  - Les quiz créés sont encore gardés en mémoire : il faut les sauvegarder sur l'appareil
+  - Il reste des données écrites en dur (quiz de l'Accueil, quiz de départ de Créer)
+  - Commentaires du prof à régler après la présentation : noms des méthodes des présentateurs, ServiceCréation qui dépend de la présentation, un seul modèle partagé
 * Semaine 15
 
 - Date:
