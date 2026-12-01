@@ -139,7 +139,7 @@ class ModèleQuiz(
         fun estComplete(): Boolean = texte.isNotBlank() && when (type) {
             // Au moins une bonne réponse cochée, et chaque réponse cochée doit être remplie
             ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE -> bonnesRéponses.isNotEmpty() &&
-                bonnesRéponses.all { réponses.getOrElse(it) { "" }.isNotBlank() }
+                    bonnesRéponses.all { réponses.getOrElse(it) { "" }.isNotBlank() }
             ContratVuePrésentateur.TypeQuestion.VRAI_FAUX -> true
             ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE -> réponseAttendue.isNotBlank()
         }
@@ -154,7 +154,8 @@ class ModèleQuiz(
         val accès: ContratVuePrésentateur.AccèsQuiz,
         val questions: List<QuestionCréer>,
         val estPublié: Boolean,
-        val categoriePerso: String = ""     // nom de la catégorie quand catégorie = AUTRE (ex. : Sport)
+        val categoriePerso: String = "",    // nom de la catégorie quand catégorie = AUTRE (ex. : Sport)
+        val code: String = ""
     )
 
     /**
@@ -170,7 +171,10 @@ class ModèleQuiz(
         val titre: String,
         val sousTitre: String,
         val badge: String?,
-        val typeBadge: ContratLibrairie.TypeBadge
+        val typeBadge: ContratLibrairie.TypeBadge,
+        val catégorie: ContratVuePrésentateur.CatégorieQuiz? = null,
+        val code: String? = null,
+        val estCréé: Boolean = false
     )
 
     /**
@@ -180,12 +184,18 @@ class ModèleQuiz(
     fun obternirCrees(): List<CarteLibrary> =
         SourceQuizCréésBidon.lireMaintenant().map { quiz ->
             val nb = quiz.questions.size
+            val questions = if (nb == 1) "1 question" else "$nb questions"
+            val accès = if (quiz.accès == ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE) "Public" else "Privé"
             CarteLibrary(
                 id = quiz.id,
                 titre = quiz.titre,
-                sousTitre = if (nb == 1) "1 question" else "$nb questions",
-                badge = null,
-                typeBadge = ContratLibrairie.TypeBadge.NOUVEAU   // pas affiché quand badge = null
+                // Un brouillon n'est encore visible par personne : pas de Public / Privé
+                sousTitre = if (quiz.estPublié) "$questions · $accès" else questions,
+                badge = if (quiz.estPublié) "Publié" else "Brouillon",
+                typeBadge = if (quiz.estPublié) ContratLibrairie.TypeBadge.SCORE else ContratLibrairie.TypeBadge.NOUVEAU,
+                catégorie = quiz.catégorie,
+                code = quiz.code.ifBlank { null },
+                estCréé = true
             )
         }
 
@@ -300,14 +310,10 @@ class ModèleQuiz(
         )
     )
 
-    // Rejoindre (code à 6 chiffres donné par l'enseignant·e)
-    // Données codées en dur : chaque code ouvre un quiz (même numérotation que Créer)
-    private val codesQuiz = mapOf(
-        "111111" to 1,   // Le système solaire
-        "222222" to 2,   // Bases de Kotlin
-        "333333" to 3    // Capitales d'Europe
-    )
-
-    /** Retourne l'id du quiz qui correspond au code, ou null si le code n'existe pas. */
-    fun trouverQuizParCode(code: String): Int? = codesQuiz[code.trim()]
+    // Accueil : le code de 5 caractères que le quiz reçoit à sa publication (voir ServiceCréation)
+    /** Retourne l'id du quiz publié qui a ce code (majuscules ou minuscules), ou null s'il n'existe pas. */
+    fun trouverQuizParCode(code: String): Int? =
+        SourceQuizCréésBidon.lireMaintenant()
+            .find { it.estPublié && it.code.equals(code.trim(), ignoreCase = true) }
+            ?.id
 }

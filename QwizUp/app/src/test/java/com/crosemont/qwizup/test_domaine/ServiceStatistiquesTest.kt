@@ -6,12 +6,11 @@ import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.LocalDate
 
 class ServiceStatistiquesTest {
 
     // On fixe la date du jour pour que les tests donnent toujours le même résultat
-    private val aujourdhui = LocalDate.of(2026, 11, 15)
+    private val aujourdhui = 1_794_744_000L  // 15 novembre 2026, midi UTC (en secondes)
 
     // Crée un service avec une source bidon qui contient les parties données
     private fun service(vararg resultats: RésultatPartie) =
@@ -19,7 +18,7 @@ class ServiceStatistiquesTest {
 
     // Crée une partie jouée il y a un certain nombre de jours
     private fun partie(quizId: Int, score: Int, total: Int, ilYaJours: Long) =
-        RésultatPartie(quizId, score, total, aujourdhui.minusDays(ilYaJours))
+        RésultatPartie(quizId, score, total, aujourdhui - ilYaJours * 86_400)
 
     @Test
     fun `Étant donné qu'aucune partie n'a été jouée lorsqu'on obtient les statistiques, on obtient des zéros`() {

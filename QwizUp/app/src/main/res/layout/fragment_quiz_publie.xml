@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Écran « Ton quiz est publié » : coche, titre, carte violette avec le code, puis Librairie et Accueil -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/racine_publie"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fond"
+    android:orientation="vertical"
+    tools:context=".presentation.create.FragmentQuizPublié">
+
+    <!-- Centre de l'écran -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@drawable/bg_carre"
+            android:backgroundTint="@color/menthe"
+            android:importantForAccessibility="no"
+            android:padding="24dp"
+            android:rotation="-6"
+            android:src="@drawable/ic_coche" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/figtree_extrabold"
+            android:text="@string/publie_titre"
+            android:textColor="@color/encre"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/text_publie_sous_titre"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/figtree_medium"
+            android:gravity="center"
+            android:textColor="@color/encre_secondaire"
+            android:textSize="15sp"
+            tools:text="« La Révolution tranquille » est publié. Partage le code avec ta classe." />
+
+        <!-- Carte violette : le code et les boutons Copier / Partager -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="@color/primaire"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:letterSpacing="0.05"
+                    android:text="@string/publie_code_classe"
+                    android:textAllCaps="true"
+                    android:textColor="@color/primaire_clair"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/text_publie_code"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/figtree_extrabold"
+                    android:letterSpacing="0.14"
+                    android:textColor="@color/white"
+                    android:textSize="44sp"
+                    tools:text="K7M4Q" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/button_copier_code"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/figtree_extrabold"
+                        android:text="@string/publie_copier"
+                        android:textColor="@color/encre"
+                        android:textSize="15sp"
+                        app:backgroundTint="@color/white"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_copier"
+                        app:iconGravity="textStart"
+                        app:iconTint="@color/encre" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/button_partager_code"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/figtree_extrabold"
+                        android:text="@string/publie_partager"
+                        android:textColor="@color/encre"
+                        android:textSize="15sp"
+                        app:backgroundTint="@color/corail"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_partager"
+                        app:iconGravity="textStart"
+                        app:iconTint="@color/encre" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <!-- Bas de l'écran -->
+    <LinearLayout
+        android:id="@+id/bas_publie"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_voir_librairie"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:fontFamily="@font/figtree_extrabold"
+            android:text="@string/publie_voir_librairie"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            app:backgroundTint="@color/encre"
+            app:cornerRadius="16dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_retour_accueil"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/figtree_bold"
+            android:text="@string/publie_retour_accueil"
+            android:textColor="@color/encre"
+            android:textSize="16sp"
+            app:backgroundTint="@color/white"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/bordure" />
+    </LinearLayout>
+</LinearLayout>

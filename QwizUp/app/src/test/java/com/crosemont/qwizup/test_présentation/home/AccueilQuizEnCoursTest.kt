@@ -12,7 +12,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 /**
  * Section « Continuer » de l'accueil : un quiz réussi à 100 % n'est plus en cours,
@@ -20,7 +19,7 @@ import java.time.LocalDate
  */
 class AccueilQuizEnCoursTest {
 
-    private val aujourdhui = LocalDate.of(2026, 11, 18)
+    private val aujourdhui = 1_795_003_200L   // 18 novembre 2026, midi UTC (en secondes)
 
     private fun partie(quizId: Int, score: Int, total: Int) =
         RésultatPartie(quizId, score, total, aujourdhui)
@@ -58,15 +57,19 @@ class AccueilQuizEnCoursTest {
     private class FausseVue : ContratAccueil.IVueAccueil {
         var quizEnCoursAffichés: List<Int>? = null
         override fun ouvrirQuiz(quizId: Int) {}
-        override fun ouvrirRejoindre() {}
+        override fun ouvrirProfil() {}
         override fun afficherStatistiques(serie: Int, nbQuizCompletes: Int, tauxRéussite: Int) {}
         override fun afficherQuizEnCours(quizIds: List<Int>) { quizEnCoursAffichés = quizIds }
+        override fun activerJouerCode(actif: Boolean) {}
+        override fun afficherCodeInvalide() {}
+        override fun effacerErreurCode() {}
         override fun afficherErreur() {}
     }
 
     private class FauxModèle(private val enCours: List<Int>) : ContratAccueil.IModèleAccueil {
         override suspend fun obtenirStatistiques() = Statistiques(0, 0, 0)
         override suspend fun obtenirQuizEnCours() = enCours
+        override suspend fun trouverQuizParCode(code: String): Int? = null
     }
 
     private fun attacher(enCours: List<Int>): FausseVue {

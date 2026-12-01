@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Une ligne du résumé de l'étape 4 : numéro de la question et son texte -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <TextView
+        android:id="@+id/text_numero_resume"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_carre"
+        android:backgroundTint="@color/menthe_clair"
+        android:fontFamily="@font/figtree_extrabold"
+        android:gravity="center"
+        android:textColor="@color/menthe_texte"
+        android:textSize="13sp"
+        tools:text="1" />
+
+    <TextView
+        android:id="@+id/text_question_resume"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/figtree_semibold"
+        android:textColor="@color/encre"
+        android:textSize="14sp"
+        tools:text="En quelle décennie la Révolution tranquille a-t-elle commencé ?" />
+</LinearLayout>

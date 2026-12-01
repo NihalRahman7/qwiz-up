@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Un bouton numéroté de l'étape 2 : touche pour afficher cette question -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Material3.Button.OutlinedButton"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:layout_marginEnd="8dp"
+    android:fontFamily="@font/figtree_extrabold"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:padding="0dp"
+    android:textSize="16sp"
+    app:cornerRadius="14dp"
+    app:strokeWidth="1.5dp"
+    tools:text="1" />

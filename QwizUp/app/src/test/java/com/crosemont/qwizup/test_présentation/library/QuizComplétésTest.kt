@@ -1,9 +1,9 @@
 package com.crosemont.qwizup.test_présentation.library
 
-import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisBidon
+import com.crosemont.qwizup.accèsAuxDonnées.SourceLocaleBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
-import com.crosemont.qwizup.domaine.service.ServiceFavoris
+import com.crosemont.qwizup.domaine.service.ObtenirFavoris
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.presentation.library.ContratLibrairie.OngletLibrairie
 import com.crosemont.qwizup.presentation.library.ContratLibrairie.TypeBadge
@@ -12,7 +12,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 /**
  * Onglet Complétés de la Librairie : un quiz y apparaît seulement
@@ -20,10 +19,10 @@ import java.time.LocalDate
  */
 class QuizComplétésTest {
 
-    private val aujourdhui = LocalDate.of(2026, 11, 17)
+    private val aujourdhui = 1_794_916_800L   // 17 novembre 2026, midi UTC (en secondes)
 
     private fun partie(quizId: Int, score: Int, total: Int, ilYaJours: Long = 0) =
-        RésultatPartie(quizId, score, total, aujourdhui.minusDays(ilYaJours))
+        RésultatPartie(quizId, score, total, aujourdhui - ilYaJours * 86_400)
 
     private fun service(vararg parties: RésultatPartie) =
         ServiceStatistiques(SourceRésultatsBidon(parties.toList())) { aujourdhui }
@@ -31,7 +30,7 @@ class QuizComplétésTest {
     // Le catalogue par défaut contient les quiz créés : 1 = Le système solaire (5 questions)
     private fun cartesComplétés(vararg parties: RésultatPartie) = runBlocking {
         ModèleLibrairie(
-            ServiceFavoris(SourceFavorisBidon(emptySet())),
+            ObtenirFavoris(SourceLocaleBidon(emptySet())),
             serviceStatistiques = service(*parties)
         ).obtenirQuiz(OngletLibrairie.COMPLÉTÉS)
     }

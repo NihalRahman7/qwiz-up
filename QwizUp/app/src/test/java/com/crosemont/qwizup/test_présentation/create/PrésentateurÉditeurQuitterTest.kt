@@ -130,7 +130,7 @@ class PrésentateurÉditeurQuitterTest {
         override fun afficherErreurQuestion(numero: Int) {}
         override fun effacerErreurs() {}
         override fun confirmerSauvegarde() {}
-        override fun confirmerPublication(titre: String) {}
+        override fun confirmerPublication(titre: String, code: String) {}
         override fun demanderConfirmationSuppression(index: Int) {}
         override fun afficherPublication(estPublié: Boolean) {}
         override fun afficherBoutonEnregistrer(publier: Boolean, actif: Boolean, raison: ErreurEditeur?, numeroQuestion: Int) {}

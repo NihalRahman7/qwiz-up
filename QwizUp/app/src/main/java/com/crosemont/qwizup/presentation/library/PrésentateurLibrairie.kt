@@ -40,8 +40,10 @@ class PrésentateurLibrairie(
                     vue?.afficherMessageVide(messageVide)
                 } else {
                     cartes.forEach {
-                        vue?.ajouterCarteQuiz(it.id, it.titre, it.sousTitre, it.badge, it.typeBadge)
-                    }
+                        vue?.ajouterCarteQuiz(
+                            it.id, it.titre, it.sousTitre, it.badge, it.typeBadge,
+                            it.catégorie, it.code, it.estCréé
+                        )                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -53,7 +55,17 @@ class PrésentateurLibrairie(
     }
 
     override fun surQuizClique(quizId: Int, titre: String) {
-        vue?.ouvrirDétails(quizId, titre)
+        coroutines?.launch {
+            try {
+                // Seuls les quiz qui ont des questions peuvent être joués
+                val jouable = withContext(filArrièrePlan) { modèle.estJouable(quizId) }
+                if (jouable) vue?.ouvrirQuiz(quizId) else vue?.afficherQuizBientôt(titre)
+            } catch (e: CancellationException){
+                throw e
+            } catch (e: Exception){
+                vue?.afficherErreur()
+            }
+        }
     }
 
     override fun attacherVue(vue: ContratLibrairie.IVueLibrary) {
@@ -66,5 +78,9 @@ class PrésentateurLibrairie(
         coroutines?.cancel()   // arrête le travail en cours : la vue n'existe plus
         coroutines = null
         vue = null
+    }
+
+    override fun surModifierClique(quizId: Int) {
+        vue?.ouvrirÉditeur(quizId)
     }
 }

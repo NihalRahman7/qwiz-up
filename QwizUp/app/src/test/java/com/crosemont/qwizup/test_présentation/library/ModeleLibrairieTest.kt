@@ -2,13 +2,13 @@ package com.crosemont.qwizup.test_présentation.library
 
 import com.crosemont.qwizup.domaine.entites.Quiz
 import com.crosemont.qwizup.domaine.service.ServiceException
-import com.crosemont.qwizup.domaine.service.ServiceFavoris
+import com.crosemont.qwizup.domaine.service.ObtenirFavoris
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.presentation.ModèleQuiz
 import com.crosemont.qwizup.presentation.library.ContratLibrairie.OngletLibrairie
 import com.crosemont.qwizup.presentation.library.ModèleLibrairie
 import com.crosemont.qwizup.accèsAuxDonnées.SourceDeDonnées
-import com.crosemont.qwizup.accèsAuxDonnées.SourceFavorisBidon
+import com.crosemont.qwizup.accèsAuxDonnées.SourceLocaleBidon
 import com.crosemont.qwizup.domaine.exceptions.SourceDeDonnéesException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -29,7 +29,7 @@ class ModeleLibrairieTest {
     private fun catalogue() = ModèleQuiz(ObtenirQuiz(SourceQuizTest()))
 
     private fun creerModele(vararg favoris: String) =
-        ModèleLibrairie(ServiceFavoris(SourceFavorisBidon(favoris.toSet())), catalogue())
+        ModèleLibrairie(ObtenirFavoris(SourceLocaleBidon(favoris.toSet())), catalogue())
 
     private fun quizDe(modele: ModèleLibrairie, onglet: OngletLibrairie = OngletLibrairie.FAVORIS) =
         runBlocking { modele.obtenirQuiz(onglet) }
@@ -66,7 +66,7 @@ class ModeleLibrairieTest {
                 throw SourceDeDonnéesException("Pas de réseau")
         }
         val modele = ModèleLibrairie(
-            ServiceFavoris(SourceFavorisBidon(setOf("Le système solaire"))),
+            ObtenirFavoris(SourceLocaleBidon(setOf("Le système solaire"))),
             ModèleQuiz(ObtenirQuiz(sourceEnPanne))
         )
 
