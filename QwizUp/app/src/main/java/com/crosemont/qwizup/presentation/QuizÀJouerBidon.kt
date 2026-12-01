@@ -1,4 +1,4 @@
-package com.crosemont.qwizup.accèsAuxDonnées
+package com.crosemont.qwizup.presentation
 
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.AccèsQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz

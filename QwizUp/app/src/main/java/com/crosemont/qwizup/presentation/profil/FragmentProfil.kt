@@ -23,6 +23,7 @@ import androidx.navigation.fragment.findNavController
 import com.crosemont.qwizup.R
 import com.crosemont.qwizup.presentation.profil.ContratProfil.IPrésentateurProfil
 import com.crosemont.qwizup.presentation.profil.ContratProfil.IVueProfil
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
@@ -88,6 +89,12 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), IVueProfil {
         texteRéussite = view.findViewById(R.id.text_reussite)
 
         // Chaque clic est transmis au présentateur
+        view.findViewById<View>(R.id.button_retour).setOnClickListener { présentateur.surRetourClique() }
+        view.findViewById<View>(R.id.button_modifier).setOnClickListener { présentateur.surModifierClique() }
+        view.findViewById<View>(R.id.button_changer_photo).setOnClickListener { présentateur.surModifierClique() }
+        view.findViewById<View>(R.id.ligne_mes_quiz).setOnClickListener { présentateur.surMesQuizClique() }
+        view.findViewById<View>(R.id.ligne_langue).setOnClickListener { présentateur.surLangueClique() }
+        view.findViewById<View>(R.id.ligne_a_propos).setOnClickListener { présentateur.surÀProposClique() }
         view.findViewById<View>(R.id.button_deconnexion).setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.profil_confirmer_deconnexion_titre)
@@ -212,8 +219,12 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), IVueProfil {
         champNom?.error = getString(R.string.modifier_nom_invalide)
     }
 
+    // Va à l'onglet Créer de la barre du bas (comme « Tout voir » de l'Accueil),
+    // pour que le bouton Accueil fonctionne encore ensuite
     override fun ouvrirMesQuiz() {
-        findNavController().navigate(R.id.action_profil_vers_creer)
+        val barreDuBas = requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav)
+        findNavController().popBackStack()
+        barreDuBas.selectedItemId = R.id.createFragment
     }
 
     // Ouvre les réglages de langue de l'app (Android 13+), sinon ceux du téléphone

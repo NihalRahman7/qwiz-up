@@ -64,4 +64,13 @@ class ModèleQuizTest {
         val àJouer = modèle.obtenirQuizÀJouer(1000)!!
         assertEquals("Docker", àJouer.titre)
     }
+
+    @Test
+    fun `Étant donné un quiz de test de l'accueil lorsqu'on demande le quiz 101 à jouer, on obtient La Révolution tranquille`() {
+        val modèle = ModèleQuiz(ObtenirQuiz(SourceFixe(emptyList())))
+
+        val àJouer = modèle.obtenirQuizÀJouer(101)
+
+        assertEquals("La Révolution tranquille", àJouer?.titre)
+    }
 }

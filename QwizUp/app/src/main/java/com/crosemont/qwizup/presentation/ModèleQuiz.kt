@@ -204,7 +204,7 @@ class ModèleQuiz(
      * le choix multiple et le vrai ou faux.
      */
     fun obtenirQuizÀJouer(quizId: Int): QuizCréer? =
-        (obtenirQuizCréer(quizId) ?: quizApiÀJouer(quizId))?.let { quiz ->
+        (obtenirQuizCréer(quizId) ?: QuizÀJouerBidon.quiz.find { it.id == quizId } ?: quizApiÀJouer(quizId))?.let { quiz ->
             quiz.copy(
                 questions = quiz.questions.filter {
                     it.type != ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE
