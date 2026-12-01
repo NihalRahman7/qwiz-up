@@ -20,7 +20,7 @@ import java.time.LocalDate
  */
 class AccueilQuizEnCoursTest {
 
-    private val aujourdhui = LocalDate.of(2026, 11, 18)
+    private val aujourdhui = 1_795_003_200L   // 18 novembre 2026, midi UTC (en secondes)
 
     private fun partie(quizId: Int, score: Int, total: Int) =
         RésultatPartie(quizId, score, total, aujourdhui)

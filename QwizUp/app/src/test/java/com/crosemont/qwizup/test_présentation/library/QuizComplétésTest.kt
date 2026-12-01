@@ -20,10 +20,10 @@ import java.time.LocalDate
  */
 class QuizComplétésTest {
 
-    private val aujourdhui = LocalDate.of(2026, 11, 17)
+    private val aujourdhui = 1_794_916_800L   // 17 novembre 2026, midi UTC (en secondes)
 
     private fun partie(quizId: Int, score: Int, total: Int, ilYaJours: Long = 0) =
-        RésultatPartie(quizId, score, total, aujourdhui.minusDays(ilYaJours))
+        RésultatPartie(quizId, score, total, aujourdhui - ilYaJours * 86_400)
 
     private fun service(vararg parties: RésultatPartie) =
         ServiceStatistiques(SourceRésultatsBidon(parties.toList())) { aujourdhui }
