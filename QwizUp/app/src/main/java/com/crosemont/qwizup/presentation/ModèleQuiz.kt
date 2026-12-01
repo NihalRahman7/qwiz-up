@@ -88,14 +88,12 @@ class ModèleQuiz(
 
     /**
      * Les entités n'ont plus d'identifiant : la présentation numérote ses cartes elle-même.
-     * Pont temporaire : si le quiz a des questions à jouer (écran Créer ou quiz de Découvrir),
-     * la carte prend son numéro pour que l'écran de jeu trouve le bon quiz.
-     * Sinon, elle reçoit un numéro à part et l'écran de jeu affichera « bientôt disponible ».
+     * Si un quiz de l'écran Créer a le même titre, la carte prend son numéro.
+     * Sinon, elle reçoit un numéro à partir de 1000 (les quiz de l'API).
      */
     private fun idPourLaCarte(titre: String, position: Int): Int {
         val cléTitre = cléDeTitre(titre)
-        val jouables = SourceQuizCréésBidon.lireMaintenant() + quizDécouvrirÀJouer.values
-        return jouables.find { cléDeTitre(it.titre) == cléTitre }?.id
+        return SourceQuizCréésBidon.lireMaintenant().find { cléDeTitre(it.titre) == cléTitre }?.id
             ?: (PREMIER_ID_SANS_QUESTIONS + position)
     }
 
@@ -206,7 +204,7 @@ class ModèleQuiz(
      * le choix multiple et le vrai ou faux.
      */
     fun obtenirQuizÀJouer(quizId: Int): QuizCréer? =
-        (obtenirQuizCréer(quizId) ?: quizDécouvrirÀJouer[quizId] ?: quizApiÀJouer(quizId))?.let { quiz ->   // aussi les quiz 4 et 5 de Découvrir
+        (obtenirQuizCréer(quizId) ?: quizApiÀJouer(quizId))?.let { quiz ->
             quiz.copy(
                 questions = quiz.questions.filter {
                     it.type != ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE
@@ -270,45 +268,6 @@ class ModèleQuiz(
             TypeDeQuestion.RÉPONSE_ÉCRITE -> null
         }
     }
-
-    // Questions des quiz de Découvrir qui ne viennent pas de l'écran Créer (4 et 5)
-    private fun choixDécouvrir(texte: String, réponses: List<String>, vararg bonnes: Int) =
-        QuestionCréer(texte, ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE, réponses, bonnes.toSet())
-
-    private fun vraiFauxDécouvrir(texte: String, vrai: Boolean) =
-        QuestionCréer(texte, ContratVuePrésentateur.TypeQuestion.VRAI_FAUX, bonnesRéponses = setOf(if (vrai) 0 else 1))
-
-    private val quizDécouvrirÀJouer: Map<Int, QuizCréer> = mapOf(
-        4 to QuizCréer(
-            4, "La Révolution tranquille", "Les grands changements du Québec des années 1960.",
-            ContratVuePrésentateur.CatégorieQuiz.HISTOIRE, ContratVuePrésentateur.Difficulté.MOYEN,
-            ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
-            listOf(
-                choixDécouvrir("En quelle décennie la Révolution tranquille a-t-elle commencé?",
-                    listOf("1940", "1950", "1960", "1970"), 2),
-                choixDécouvrir("Quel premier ministre est élu en 1960, au début de la Révolution tranquille?",
-                    listOf("Maurice Duplessis", "Jean Lesage", "René Lévesque", "Robert Bourassa"), 1),
-                choixDécouvrir("Quel slogan a marqué l'élection de 1962?",
-                    listOf("Maîtres chez nous", "Je me souviens", "Égalité ou indépendance", "Vive le Québec libre"), 0),
-                vraiFauxDécouvrir("Le ministère de l'Éducation du Québec a été créé en 1964.", vrai = true),
-                vraiFauxDécouvrir("Hydro-Québec a été fondée pendant la Révolution tranquille.", vrai = false)
-            ),
-            estPublié = true
-        ),
-        5 to QuizCréer(
-            5, "Verbes irréguliers anglais", "Be, go, take… retrouve le passé des verbes les plus utilisés.",
-            ContratVuePrésentateur.CatégorieQuiz.LANGUES, ContratVuePrésentateur.Difficulté.FACILE,
-            ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
-            listOf(
-                choixDécouvrir("Quel est le passé simple de « go »?", listOf("goed", "went", "gone", "going"), 1),
-                choixDécouvrir("Quel est le participe passé de « take »?", listOf("took", "taked", "taken", "takes"), 2),
-                choixDécouvrir("Quel est le passé simple de « buy »?", listOf("buyed", "bought", "brought", "buys"), 1),
-                choixDécouvrir("Lesquels sont des verbes irréguliers?", listOf("eat", "play", "write", "walk"), 0, 2),
-                vraiFauxDécouvrir("Le passé simple de « cut » est « cut ».", vrai = true)
-            ),
-            estPublié = true
-        )
-    )
 
     // Accueil : le code de 5 caractères que le quiz reçoit à sa publication (voir ServiceCréation)
     /** Retourne l'id du quiz publié qui a ce code (majuscules ou minuscules), ou null s'il n'existe pas. */

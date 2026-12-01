@@ -29,9 +29,17 @@ class SourceHttp internal constructor(private val service: QuizApiService): Sour
         délaiSecondes: Long = 10
     ): this(créerService(cléApi, urlDeBase, délaiSecondes))
 
-    override fun obtenirQuiz(limite: Int, décalage: Int): List<Quiz> {
+    override fun obtenirQuiz(limite: Int, décalage: Int): List<Quiz> =
+        demander { service.obtenirQuestions(limite, décalage, catégorie = null) }
+
+    // C'est l'API qui filtre : elle renvoie seulement les questions de la catégorie demandée
+    override fun obtenirQuizDeCatégorie(catégorie: String, limite: Int, décalage: Int): List<Quiz> =
+        demander { service.obtenirQuestions(limite, décalage, catégorie) }
+
+    // Envoie la requête et transforme la réponse en quiz, ou en SourceDeDonnéesException
+    private fun demander(requête: () -> Call<ReponseQuestions>): List<Quiz> {
         val réponse = try {
-            service.obtenirQuestions(limite, décalage).execute()
+            requête().execute()
         } catch (e: IOException){
             throw SourceDeDonnéesException("Impossible de joindre le serveur : ${e.message}")
         } catch (e: JsonParseException){
@@ -108,7 +116,8 @@ internal interface QuizApiService {
     @GET("questions")
     fun obtenirQuestions(
         @Query("limit") limite: Int,
-        @Query("offset") décalage: Int
+        @Query("offset") décalage: Int,
+        @Query("category") catégorie: String?   // null : toutes les catégories (le paramètre n'est pas envoyé)
     ): Call<ReponseQuestions>
 }
 
