@@ -13,7 +13,6 @@ import com.crosemont.qwizup.presentation.discover.ModèleDécouvrir
 import com.crosemont.qwizup.accèsAuxDonnées.SourceDeDonnées
 import com.crosemont.qwizup.accèsAuxDonnées.SourceLocaleBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
-import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -136,8 +135,8 @@ class ModèleDécouvrirTest {
     @Test
     fun `Étant donné qu'un quiz a été joué deux fois lorsqu'on demande les meilleurs scores, on obtient le meilleur des deux`() {
         val modèle = modèleAvecParties(
-            RésultatPartie(1, 2, 5, LocalDate.of(2026, 11, 15)),
-            RésultatPartie(1, 4, 5, LocalDate.of(2026, 11, 16))
+            RésultatPartie(1, 2, 5, 1_794_744_000L),
+            RésultatPartie(1, 4, 5, 1_794_830_400L)
         )
 
         assertEquals(MeilleurScore(4, 5), scoresDe(modèle)[1])

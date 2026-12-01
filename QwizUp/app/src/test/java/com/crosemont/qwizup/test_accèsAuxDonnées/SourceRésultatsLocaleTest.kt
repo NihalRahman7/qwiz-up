@@ -33,8 +33,8 @@ class SourceRésultatsLocaleTest {
     @Test
     fun `Étant donné deux résultats ajoutés lorsqu'on les relit, on obtient les deux dans l'ordre`() {
         val source = SourceRésultatsLocale(fichier)
-        val premier = RésultatPartie(1, 4, 5, LocalDate.of(2026, 11, 14))
-        val deuxieme = RésultatPartie(2, 3, 5, LocalDate.of(2026, 11, 15))
+        val premier = RésultatPartie(1, 4, 5, 1_794_657_600L)
+        val deuxieme = RésultatPartie(2, 3, 5, 1_794_744_000L)
 
         source.ajouterRésultat(premier)
         source.ajouterRésultat(deuxieme)
@@ -44,7 +44,7 @@ class SourceRésultatsLocaleTest {
 
     @Test
     fun `Étant donné un résultat ajouté lorsqu'on relit avec une nouvelle source, on obtient le même résultat`() {
-        val resultat = RésultatPartie(1, 4, 5, LocalDate.of(2026, 11, 15))
+        val resultat = RésultatPartie(1, 4, 5, 1_794_744_000L)
         SourceRésultatsLocale(fichier).ajouterRésultat(resultat)
 
         // Une nouvelle source sur le même fichier, comme quand on ferme et qu'on rouvre l'app
