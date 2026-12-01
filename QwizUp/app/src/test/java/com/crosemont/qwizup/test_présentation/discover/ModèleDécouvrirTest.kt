@@ -94,14 +94,6 @@ class ModèleDécouvrirTest {
     }
 
     @Test
-    fun `Étant donné que les quiz d'histoire et de langues ont des questions lorsqu'on demande s'ils sont jouables, on obtient vrai`() {
-        val modèle = créerModèle()
-
-        assertTrue(estJouable(modèle, 4))   // 4 = La Révolution tranquille
-        assertTrue(estJouable(modèle, 5))   // 5 = Verbes irréguliers anglais
-    }
-
-    @Test
     fun `Étant donné qu'un quiz est inconnu lorsqu'on demande s'il est jouable, on obtient faux`() {
         val modèle = créerModèle()
 

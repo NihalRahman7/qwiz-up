@@ -77,6 +77,16 @@ class SourceHttpTest {
     }
 
     @Test
+    fun `Étant donné une catégorie lorsqu'on obtient les quiz de cette catégorie, la requête envoie la catégorie à l'API`() {
+        répondre(corps = jsonDeuxQuiz)
+
+        créerSource().obtenirQuizDeCatégorie("Linux", limite = 5, décalage = 0)
+
+        val requête = serveur.takeRequest(1, TimeUnit.SECONDS)!!
+        assertEquals("/questions?limit=5&offset=0&category=Linux", requête.path)
+    }
+
+    @Test
     fun `Étant donné une liste de questions vide lorsqu'on obtient les quiz, on obtient une liste vide`() {
         répondre(corps = """{"success": true, "data": []}""")
 
