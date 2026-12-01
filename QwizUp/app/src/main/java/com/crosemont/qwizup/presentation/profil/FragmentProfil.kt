@@ -88,6 +88,12 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), IVueProfil {
         texteRéussite = view.findViewById(R.id.text_reussite)
 
         // Chaque clic est transmis au présentateur
+        view.findViewById<View>(R.id.button_retour).setOnClickListener { présentateur.surRetourClique() }
+        view.findViewById<View>(R.id.button_modifier).setOnClickListener { présentateur.surModifierClique() }
+        view.findViewById<View>(R.id.button_changer_photo).setOnClickListener { présentateur.surModifierClique() }
+        view.findViewById<View>(R.id.ligne_mes_quiz).setOnClickListener { présentateur.surMesQuizClique() }
+        view.findViewById<View>(R.id.ligne_langue).setOnClickListener { présentateur.surLangueClique() }
+        view.findViewById<View>(R.id.ligne_a_propos).setOnClickListener { présentateur.surÀProposClique() }
         view.findViewById<View>(R.id.button_deconnexion).setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.profil_confirmer_deconnexion_titre)
