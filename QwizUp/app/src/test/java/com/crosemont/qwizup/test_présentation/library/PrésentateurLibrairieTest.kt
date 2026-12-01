@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -95,6 +96,36 @@ class PrésentateurLibrairieTest {
         assertEquals(5, vue.éditeurOuvert)
     }
 
+    @Test
+    fun `Étant donné un quiz jouable lorsqu'on touche sa carte, on obtient l'écran de jeu sur ce quiz`() {
+        presentateur.attacherVue(vue)
+
+        presentateur.surQuizClique(1, "Le système solaire")
+
+        assertEquals(1, vue.quizOuvert)
+    }
+
+    @Test
+    fun `Étant donné un quiz sans questions lorsqu'on touche sa carte, on obtient le message bientôt disponible`() {
+        modele.jouables = emptySet()
+        presentateur.attacherVue(vue)
+
+        presentateur.surQuizClique(4, "La Révolution tranquille")
+
+        assertEquals("La Révolution tranquille", vue.quizBientôt)
+        assertNull(vue.quizOuvert)
+    }
+
+    @Test
+    fun `Étant donné que le modèle est en panne lorsqu'on touche une carte, on obtient un message d'erreur`() {
+        presentateur.attacherVue(vue)
+        modele.enPanne = true
+
+        presentateur.surQuizClique(1, "Le système solaire")
+
+        assertTrue(vue.erreurAffichée)
+    }
+
     private class FauxModèle : ContratLibrairie.IModèleLibrairie {
         var favoris = listOf(
             CarteLibrary(
@@ -122,6 +153,7 @@ class PrésentateurLibrairieTest {
         )
         var enPanne = false
         val filsUtilises = mutableListOf<String?>()
+        var jouables = setOf(1, 4)
 
         override suspend fun obtenirQuiz(onglet: OngletLibrairie): List<CarteLibrary> {
             filsUtilises.add(currentCoroutineContext()[CoroutineName]?.name)
@@ -132,6 +164,11 @@ class PrésentateurLibrairieTest {
                 else -> emptyList()
             }
         }
+
+        override suspend fun estJouable(quizId: Int): Boolean {
+            if (enPanne) throw IllegalStateException("Le modèle est en panne")
+            return quizId in jouables
+        }
     }
 
     private class FausseVue : ContratLibrairie.IVueLibrary {
@@ -140,6 +177,9 @@ class PrésentateurLibrairieTest {
         var messageVide: String? = null
         var éditeurOuvert: Int? = null
         var nbAppels = 0
+        var quizOuvert: Int? = null
+        var quizBientôt: String? = null
+        var erreurAffichée = false
 
         override fun viderCartes() {
             nbAppels++
@@ -167,8 +207,20 @@ class PrésentateurLibrairieTest {
             messageVide = message
         }
 
-        override fun ouvrirDétails(quizId: Int, titre: String) {
+
+        override fun ouvrirQuiz(quizId: Int) {
             nbAppels++
+            quizOuvert = quizId
+        }
+
+        override fun afficherQuizBientôt(titre: String) {
+            nbAppels++
+            quizBientôt = titre
+        }
+
+        override fun afficherErreur() {
+            nbAppels++
+            erreurAffichée = true
         }
 
         override fun ouvrirÉditeur(quizId: Int) {

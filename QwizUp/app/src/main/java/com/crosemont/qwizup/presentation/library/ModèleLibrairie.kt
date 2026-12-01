@@ -27,6 +27,9 @@ class ModèleLibrairie(
             OngletLibrairie.CRÉES -> catalogue.obternirCrees()
         }
 
+    override suspend fun estJouable(quizId: Int): Boolean =
+        catalogue.obtenirQuizÀJouer(quizId)?.questions?.isNotEmpty() == true
+
     /** Les quiz réussis à 100 %. Un résultat dont le quiz n'existe plus est ignoré. */
     private fun obtenirComplétés(): List<CarteLibrary> =
         serviceStatistiques.obtenirQuizComplétés().mapNotNull { quizId ->

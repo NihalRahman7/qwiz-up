@@ -176,12 +176,17 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
         messageVide.visibility = View.VISIBLE
     }
 
-    override fun ouvrirDétails(quizId: Int, titre: String) {
-        Toast.makeText(
-            requireContext(),
-            getString(R.string.librairie_quiz_soon, titre),
-            Toast.LENGTH_SHORT
-        ).show()
+    override fun ouvrirQuiz(quizId: Int) {
+        val arguments = Bundle().apply { putInt("quizId", quizId) }
+        findNavController().navigate(R.id.action_librairie_vers_question, arguments)
+    }
+
+    override fun afficherQuizBientôt(titre: String) {
+        Toast.makeText(requireContext(), getString(R.string.librairie_quiz_soon, titre), Toast.LENGTH_SHORT).show()
+    }
+
+    override fun afficherErreur() {
+        Toast.makeText(requireContext(), R.string.librairie_erreur_jeu, Toast.LENGTH_SHORT).show()
     }
 
     // Ouvre l'éditeur sur ce quiz (le même que « Continuer » dans Créer)
