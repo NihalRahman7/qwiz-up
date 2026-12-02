@@ -72,6 +72,11 @@
     <string name="detail_difficulte_facile">Easy</string>
     <string name="detail_difficulte_moyen">Medium</string>
     <string name="detail_difficulte_difficile">Hard</string>
+    <string name="detail_acces_public">Public</string>
+    <string name="detail_acces_prive">Private</string>
+    <string name="detail_code_titre">Quiz code</string>
+    <string name="detail_code_sous_titre">Visible because you created this quiz</string>
+    <string name="detail_code_note">Others enter this code on the home screen to play.</string>
 
     <string name="creer_nouveau_quiz">New quiz</string>
     <string name="creer_continuer">Continue</string>

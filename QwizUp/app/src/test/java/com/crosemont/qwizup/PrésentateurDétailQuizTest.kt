@@ -1,8 +1,10 @@
 package com.crosemont.qwizup
 
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.AccèsQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Difficulté
 import com.crosemont.qwizup.presentation.ModèleQuiz.CarteDiscover
+import com.crosemont.qwizup.presentation.ModèleQuiz.QuizCréer
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir.MeilleurScore
 import com.crosemont.qwizup.presentation.discover.ContratDétailQuiz.IVueDétailQuiz
@@ -40,6 +42,14 @@ class PrésentateurDétailQuizTest {
         }
 
         override suspend fun estJouable(quizId: Int) = quizId == 1
+
+        // Le quiz 1 a été créé et publié par l'utilisateur ; le 2 vient de l'API
+        override suspend fun obtenirQuizCréé(quizId: Int): QuizCréer? =
+            if (quizId == 1) QuizCréer(
+                1, "Le système solaire", "Planètes et lunes", CatégorieQuiz.SCIENCES,
+                Difficulté.DIFFICILE, AccèsQuiz.TOUT_LE_MONDE, emptyList(),
+                estPublié = true, code = "K7M4Q"
+            ) else null
     }
 
     // Fausse vue : retient ce que le présentateur lui a demandé
@@ -55,6 +65,8 @@ class PrésentateurDétailQuizTest {
         var difficulté: Difficulté? = null
 
         var difficultéReçue = false
+        var code: String? = null
+        var estPublic: Boolean? = null
 
         override fun afficherQuiz(
             catégorie: CatégorieQuiz, titre: String, description: String, nbQuestions: Int, duréeMinutes: Int
@@ -68,6 +80,10 @@ class PrésentateurDétailQuizTest {
         override fun afficherQuizBientôt(titre: String) { bientôt = titre }
         override fun fermer() { fermée = true }
         override fun afficherErreur() { erreur = true }
+        override fun afficherCodeQuiz(code: String, estPublic: Boolean) {
+            this.code = code
+            this.estPublic = estPublic
+        }
         override fun afficherDifficulté(difficulté: Difficulté?) {
             this.difficulté = difficulté
             difficultéReçue = true
@@ -176,5 +192,21 @@ class PrésentateurDétailQuizTest {
 
         assertTrue(vue.difficultéReçue)
         assertNull(vue.difficulté)
+    }
+
+    @Test
+    fun `Étant donné ton quiz publié lorsqu'on ouvre son détail, on obtient son code et la puce Public`() {
+        présentateur.chargerQuiz(1)
+
+        assertEquals("K7M4Q", vue.code)
+        assertEquals(true, vue.estPublic)
+    }
+
+    @Test
+    fun `Étant donné un quiz de l'API lorsqu'on ouvre son détail, on obtient aucun code`() {
+        présentateur.chargerQuiz(2)
+
+        assertNull(vue.code)
+        assertNull(vue.estPublic)
     }
 }

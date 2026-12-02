@@ -77,6 +77,11 @@
     <string name="detail_difficulte_facile">Facile</string>
     <string name="detail_difficulte_moyen">Moyen</string>
     <string name="detail_difficulte_difficile">Difficile</string>
+    <string name="detail_acces_public">Public</string>
+    <string name="detail_acces_prive">Privé</string>
+    <string name="detail_code_titre">Code du quiz</string>
+    <string name="detail_code_sous_titre">Visible parce que tu as créé ce quiz</string>
+    <string name="detail_code_note">Les autres entrent ce code sur l\'accueil pour jouer.</string>
 
     <!--  Les String de la Navigation de la page Créer   -->
     <string name="creer_nouveau_quiz">Nouveau quiz</string>

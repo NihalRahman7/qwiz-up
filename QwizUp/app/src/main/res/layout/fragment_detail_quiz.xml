@@ -97,9 +97,10 @@
                     android:fontFamily="@font/figtree_extrabold"
                     android:textColor="@color/encre"
                     android:textSize="26sp"
+                    android:textStyle="bold"
                     tools:text="La Révolution tranquille" />
 
-                <!-- Étiquettes : nombre de questions et durée -->
+                <!-- Étiquettes : nombre de questions, durée, difficulté et accès (Public / Privé) -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -151,6 +152,24 @@
                         android:visibility="gone"
                         tools:text="Difficile"
                         tools:visibility="visible" />
+
+                    <!-- Public / Privé : seulement pour un quiz que tu as créé -->
+                    <TextView
+                        android:id="@+id/text_acces"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_etiquette"
+                        android:fontFamily="@font/figtree_bold"
+                        android:paddingStart="10dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="6dp"
+                        android:textColor="@color/encre"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="Public"
+                        tools:visibility="visible" />
                 </LinearLayout>
 
                 <TextView
@@ -162,6 +181,142 @@
                     android:textColor="@color/encre_secondaire"
                     android:textSize="15sp"
                     tools:text="Les grands changements du Québec dans les années 1960 : éducation, État et société." />
+
+                <!-- Carte du code : visible seulement pour un quiz que tu as créé et publié -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/carte_code"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/bordure"
+                    app:strokeWidth="1.5dp"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <!-- En-tête : carré « # », titre et sous-titre -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_carre"
+                                android:backgroundTint="@color/primaire_clair"
+                                android:fontFamily="@font/figtree_extrabold"
+                                android:gravity="center"
+                                android:importantForAccessibility="no"
+                                android:text="#"
+                                android:textColor="@color/primaire_fonce"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/figtree_extrabold"
+                                    android:text="@string/detail_code_titre"
+                                    android:textColor="@color/encre"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/detail_code_sous_titre"
+                                    android:textColor="@color/encre_secondaire"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Le code, en grosses lettres -->
+                        <TextView
+                            android:id="@+id/text_code"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_carre"
+                            android:backgroundTint="@color/primaire_clair"
+                            android:fontFamily="@font/figtree_extrabold"
+                            android:gravity="center"
+                            android:letterSpacing="0.2"
+                            android:paddingTop="14dp"
+                            android:paddingBottom="14dp"
+                            android:textColor="@color/primaire_fonce"
+                            android:textSize="36sp"
+                            android:textStyle="bold"
+                            tools:text="K7M4Q" />
+
+                        <!-- Copier et Partager -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_copier_code"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="50dp"
+                                android:layout_marginEnd="10dp"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree_bold"
+                                android:text="@string/publie_copier"
+                                android:textColor="@color/encre"
+                                android:textSize="15sp"
+                                app:backgroundTint="@color/white"
+                                app:cornerRadius="14dp"
+                                app:icon="@drawable/ic_copier"
+                                app:iconGravity="textStart"
+                                app:iconTint="@color/encre"
+                                app:strokeColor="@color/bordure" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_partager_code"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="50dp"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree_bold"
+                                android:text="@string/publie_partager"
+                                android:textColor="@color/encre"
+                                android:textSize="15sp"
+                                app:backgroundTint="@color/white"
+                                app:cornerRadius="14dp"
+                                app:icon="@drawable/ic_partager"
+                                app:iconGravity="textStart"
+                                app:iconTint="@color/encre"
+                                app:strokeColor="@color/bordure" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/detail_code_note"
+                            android:textColor="@color/encre_secondaire"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Meilleur score : visible seulement si le quiz a déjà été joué -->
                 <LinearLayout

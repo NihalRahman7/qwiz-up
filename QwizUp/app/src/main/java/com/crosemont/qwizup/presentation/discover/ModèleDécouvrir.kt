@@ -39,4 +39,7 @@ class ModèleDécouvrir(
 
     override suspend fun estJouable(quizId: Int): Boolean =
         catalogue.obtenirQuizÀJouer(quizId)?.questions?.isNotEmpty() == true
+
+    override suspend fun obtenirQuizCréé(quizId: Int): ModèleQuiz.QuizCréer? =
+        catalogue.obtenirQuizCréer(quizId)
 }
