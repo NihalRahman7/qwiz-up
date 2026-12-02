@@ -30,6 +30,7 @@
     <string name="home_correct_value">%1$d %%</string>
     <string name="home_error">Impossible de charger tes statistiques.</string>
     <string name="home_avatar_initiale" translatable="false">J</string>
+    <string name="home_en_cours_details">%1$d / %2$d questions · %3$s</string>
 
     <!-- Exemples temporaires, remplacés plus tard par les données du Modèle -->
     <string name="sample_quiz_1_title">Le système solaire</string>
@@ -192,6 +193,9 @@
     <string name="resultat_retour">Retour à l\'accueil</string>
     <string name="resultat_reussite">Réussite</string>
     <string name="resultat_erreurs">Erreurs</string>
+    <string name="question_confirmer_quitter_message_garder">Tu peux garder ta partie et la continuer plus tard depuis l\'accueil.</string>
+    <string name="question_quitter_et_enregistrer">Enregistrer et quitter</string>
+    <string name="question_quitter_sans_enregistrer">Quitter sans enregistrer</string>
 
     <!-- Bienvenue -->
     <string name="bienvenue_titre">Bienvenue sur QwizUp</string>

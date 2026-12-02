@@ -5,6 +5,7 @@ import com.crosemont.qwizup.presentation.ModèleQuiz
 import com.crosemont.qwizup.presentation.question.ContratQuestion.IPrésentateurQuestion
 import com.crosemont.qwizup.presentation.question.ContratQuestion.IVueQuestion
 import com.crosemont.qwizup.presentation.question.ContratQuestion.NiveauRésultat
+import com.crosemont.qwizup.domaine.entites.Progression
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,8 +63,12 @@ class PrésentateurQuestion(
             this.quizId = quizId
             titreQuiz = quiz.titre
             questions = quiz.questions
-            indiceQuestion = 0
-            score = 0
+            // Partie gardée pour ce quiz : on reprend à la question où on était
+            val gardée = withContext(filArrierePlan) { modèle.obtenirProgression(quizId) }
+            val peutReprendre = gardée != null && gardée.total == quiz.questions.size &&
+                    gardée.indiceQuestion in 1 until quiz.questions.size
+            indiceQuestion = if (peutReprendre) gardée!!.indiceQuestion else 0
+            score = if (peutReprendre) gardée!!.score else 0
             partieTerminee = false
             afficherQuestionCourante()
         }
@@ -145,17 +150,27 @@ class PrésentateurQuestion(
         surDémarrer(quizId)
     }
 
-    // Quitte le quiz et retourne à l'écran précédent. //
+    // Nombre de questions déjà répondues (la question courante compte si on y a répondu)
+    private fun questionsRépondues() = indiceQuestion + if (aRepondu) 1 else 0
+
+    // Quitte le quiz : sans réponse on ferme ; dès 1 réponse on peut enregistrer la partie
     override fun surQuitterClique() {
-        // On demande une confirmation seulement si le joueur perdrait sa progression
-        val partieEnCours = !partieTerminee && (indiceQuestion > 0 || aRepondu)
-        if (partieEnCours) vue?.demanderConfirmationQuitter()
-        else vue?.fermer()
+        val répondues = questionsRépondues()
+        if (partieTerminee || répondues == 0) vue?.fermer()
+        else vue?.demanderConfirmationQuitter(peutEnregistrer = répondues >= 1)
     }
 
-    // Le joueur a confirmé qu'il veut quitter la partie. //
+    // Le joueur a confirmé qu'il veut quitter sans enregistrer
     override fun surQuitterConfirme() {
         vue?.fermer()
+    }
+    // Garde la partie pour la continuer depuis l'accueil, puis ferme
+    override fun surQuitterEtEnregistrer() {
+        val progression = Progression(quizId, questionsRépondues(), score, questions.size)
+        lancer {
+            withContext(filArrierePlan + NonCancellable) { modèle.enregistrerProgression(progression) }
+            vue?.fermer()
+        }
     }
 
     // Sauvegarde le résultat en arrière-plan pour les statistiques de l'accueil
@@ -164,6 +179,7 @@ class PrésentateurQuestion(
             // NonCancellable : la sauvegarde se termine même si le joueur quitte l'écran tout de suite
             withContext(filArrierePlan + NonCancellable) {
                 modèle.enregistrerPartie(quizId, score, total)
+                modèle.effacerProgression(quizId)
             }
         }
     }
