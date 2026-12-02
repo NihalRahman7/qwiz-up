@@ -6,6 +6,7 @@ import com.crosemont.qwizup.domaine.entites.Quiz
 import com.crosemont.qwizup.domaine.entites.Réponse
 import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.TypeQuestion
 import com.crosemont.qwizup.presentation.ModèleQuiz
 import org.junit.Assert.assertEquals
@@ -19,6 +20,21 @@ class ModèleQuizTest {
 
     private fun modèleChargé(vararg quiz: Quiz) =
         ModèleQuiz(ObtenirQuiz(SourceFixe(quiz.toList()))).apply { chargerQuizDiscover() }
+
+    @Test
+    fun `Étant donné des quiz de l'API avec des catégories en anglais lorsqu'on les charge, on obtient les bonnes catégories de l'app`() {
+        val modèle = modèleChargé(
+            Quiz("World History Essentials", "History", 1),
+            Quiz("Python Data Structures", "Programming", 1),
+            Quiz("World Capitals", "Geography", 1),
+            Quiz("Mystère", "Trivia", 1)
+        )
+
+        assertEquals(
+            listOf(CatégorieQuiz.HISTOIRE, CatégorieQuiz.INFORMATIQUE, CatégorieQuiz.GÉOGRAPHIE, CatégorieQuiz.AUTRE),
+            modèle.obtenirQuizDiscover(null, "").map { it.catégorie }
+        )
+    }
 
     @Test
     fun `Étant donné un quiz de l'API avec des questions lorsqu'on demande le quiz à jouer, on obtient ses questions jouables`() {

@@ -41,6 +41,11 @@ class FragmentConnexion : Fragment(R.layout.fragment_connexion), IVueConnexion {
         view.findViewById<MaterialButton>(R.id.button_creer_compte)
             .setOnClickListener { présentateur.surCréerCompteClique() }
 
+        // Mot de passe oublié : pas encore fait, on le dit au lieu de ne rien faire
+        view.findViewById<View>(R.id.text_mot_de_passe_oublie).setOnClickListener {
+            Toast.makeText(requireContext(), R.string.connexion_mot_de_passe_oublie_bientot, Toast.LENGTH_SHORT).show()
+        }
+
         présentateur.attacherVue(this)
     }
 
