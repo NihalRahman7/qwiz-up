@@ -18,7 +18,7 @@ class AccueilCodeTest {
     // Faux modèle : un seul quiz publié, le 3, avec le code K7M4Q
     private class FauxModèle : ContratAccueil.IModèleAccueil {
         override suspend fun obtenirStatistiques() = Statistiques(0, 0, 0)
-        override suspend fun obtenirQuizEnCours() = emptyList<Int>()
+        override suspend fun obtenirQuizEnCours() = emptyList<ContratAccueil.QuizEnCours>()
         override suspend fun trouverQuizParCode(code: String): Int? = if (code == "K7M4Q") 3 else null
     }
 
@@ -31,7 +31,7 @@ class AccueilCodeTest {
         override fun ouvrirQuiz(quizId: Int) { quizOuvert = quizId }
         override fun ouvrirProfil() {}
         override fun afficherStatistiques(serie: Int, nbQuizCompletes: Int, tauxRéussite: Int) {}
-        override fun afficherQuizEnCours(quizIds: List<Int>) {}
+        override fun afficherQuizEnCours(quiz: List<ContratAccueil.QuizEnCours>) {}
         override fun activerJouerCode(actif: Boolean) { boutonActif = actif }
         override fun afficherCodeInvalide() { codeInvalide = true }
         override fun effacerErreurCode() { codeInvalide = false }

@@ -263,7 +263,7 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
             .setTitle(R.string.question_confirmer_quitter_titre)
             .setNegativeButton(R.string.action_annuler, null)
         if (peutEnregistrer) {
-            // 2 réponses ou plus : on peut garder la partie et la continuer depuis l'accueil
+            // Dès 1 réponse : on peut garder la partie et la continuer depuis l'accueil
             dialogue.setMessage(R.string.question_confirmer_quitter_message_garder)
                 .setNeutralButton(R.string.question_quitter_sans_enregistrer) { _, _ -> présentateur.surQuitterConfirme() }
                 .setPositiveButton(R.string.question_quitter_et_enregistrer) { _, _ -> présentateur.surQuitterEtEnregistrer() }

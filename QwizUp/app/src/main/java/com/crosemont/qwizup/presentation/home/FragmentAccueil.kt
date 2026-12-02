@@ -4,15 +4,22 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.crosemont.qwizup.R
 import com.crosemont.qwizup.presentation.home.ContratAccueil.IPrésentateurAccueil
 import com.crosemont.qwizup.presentation.home.ContratAccueil.IVueAccueil
+import com.crosemont.qwizup.presentation.home.ContratAccueil.QuizEnCours
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 
@@ -32,9 +39,9 @@ class FragmentAccueil : Fragment(R.layout.fragment_home), IVueAccueil {
     private lateinit var boutonJouerCode: MaterialButton
     private lateinit var texteAideCode: TextView
 
-    // La section « Continuer » : son titre et une carte par quiz en cours (id du quiz → carte)
+    // La section « Continuer » : son titre et la liste des parties gardées (une carte par partie)
     private lateinit var titreContinuer: View
-    private lateinit var cartesEnCours: Map<Int, View>
+    private lateinit var listeEnCours: LinearLayout
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -48,22 +55,10 @@ class FragmentAccueil : Fragment(R.layout.fragment_home), IVueAccueil {
         boutonJouerCode = view.findViewById(R.id.button_join_code)
         texteAideCode = view.findViewById(R.id.text_aide_code)
         titreContinuer = view.findViewById(R.id.text_titre_continuer)
-        cartesEnCours = mapOf(
-            1 to view.findViewById(R.id.carte_en_cours_1),
-            2 to view.findViewById(R.id.carte_en_cours_2),
-            101 to view.findViewById(R.id.carte_en_cours_3)
-        )
+        listeEnCours = view.findViewById(R.id.liste_en_cours)
 
         // Chaque clic est transmis au présentateur.
-        // Les id des quiz suivent la numérotation de Créer :
-        // 1 = Le système solaire, 2 = Bases de Kotlin, 3 = Capitales d'Europe
-        // 101 à 103 : quiz de test (QuizÀJouerBidon)
-        view.findViewById<View>(R.id.button_jouer_1)
-            .setOnClickListener { présentateur.surQuizClique(1) }
-        view.findViewById<View>(R.id.button_jouer_2)
-            .setOnClickListener { présentateur.surQuizClique(2) }
-        view.findViewById<View>(R.id.button_jouer_3)
-            .setOnClickListener { présentateur.surQuizClique(101) }
+        // « À jouer » : 3 = Capitales d'Europe ; 102 et 103 : quiz de test (QuizÀJouerBidon)
         view.findViewById<View>(R.id.carte_suggestion)
             .setOnClickListener { présentateur.surQuizClique(3) }
         view.findViewById<View>(R.id.carte_suggestion_2)
@@ -109,12 +104,57 @@ class FragmentAccueil : Fragment(R.layout.fragment_home), IVueAccueil {
         texteSériePastille.text = resources.getQuantityString(R.plurals.home_serie_pastille, serie, serie)
     }
 
-    // Cache la carte d'un quiz qui n'est plus en cours (ex. réussi à 100 %, il est dans Complétés)
-    override fun afficherQuizEnCours(quizIds: List<Int>) {
-        cartesEnCours.forEach { (quizId, carte) ->
-            carte.visibility = if (quizId in quizIds) View.VISIBLE else View.GONE
+    // Une carte par partie gardée ; sans partie, la section « Continuer » disparaît
+    override fun afficherQuizEnCours(quiz: List<QuizEnCours>) {
+        listeEnCours.removeAllViews()
+        titreContinuer.isVisible = quiz.isNotEmpty()
+
+        quiz.forEach { partie ->
+            val carte = layoutInflater.inflate(R.layout.item_quiz_en_cours, listeEnCours, false)
+            val couleur = ContextCompat.getColor(requireContext(), couleurCatégorie(partie.catégorie))
+
+            carte.findViewById<MaterialCardView>(R.id.carre_en_cours).setCardBackgroundColor(couleur)
+            carte.findViewById<ImageView>(R.id.icone_en_cours).setImageResource(icôneCatégorie(partie.catégorie))
+            carte.findViewById<TextView>(R.id.titre_en_cours).text = partie.titre
+            carte.findViewById<TextView>(R.id.details_en_cours).text = getString(
+                R.string.home_en_cours_details, partie.répondues, partie.total, getString(nomCatégorie(partie.catégorie))
+            )
+            carte.findViewById<LinearProgressIndicator>(R.id.barre_en_cours).progress =
+                partie.répondues * 100 / partie.total.coerceAtLeast(1)
+
+            // ▶ (ou toute la carte) : le jeu reprend à la question où on était
+            carte.findViewById<View>(R.id.button_reprendre).setOnClickListener { présentateur.surQuizClique(partie.id) }
+            carte.setOnClickListener { présentateur.surQuizClique(partie.id) }
+
+            listeEnCours.addView(carte)
         }
-        titreContinuer.visibility = if (quizIds.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun couleurCatégorie(catégorie: CatégorieQuiz): Int = when (catégorie) {
+        CatégorieQuiz.SCIENCES -> R.color.categorie_sciences
+        CatégorieQuiz.HISTOIRE -> R.color.categorie_histoire
+        CatégorieQuiz.LANGUES -> R.color.categorie_langues
+        CatégorieQuiz.GÉOGRAPHIE -> R.color.categorie_geographie
+        CatégorieQuiz.INFORMATIQUE -> R.color.categorie_informatique
+        CatégorieQuiz.AUTRE -> R.color.categorie_autre
+    }
+
+    private fun icôneCatégorie(catégorie: CatégorieQuiz): Int = when (catégorie) {
+        CatégorieQuiz.SCIENCES -> R.drawable.ic_couverture_sciences
+        CatégorieQuiz.HISTOIRE -> R.drawable.ic_couverture_histoire
+        CatégorieQuiz.LANGUES -> R.drawable.ic_couverture_langues
+        CatégorieQuiz.GÉOGRAPHIE -> R.drawable.ic_globe
+        CatégorieQuiz.INFORMATIQUE -> R.drawable.ic_couverture_informatique
+        CatégorieQuiz.AUTRE -> R.drawable.ic_couverture_autre
+    }
+
+    private fun nomCatégorie(catégorie: CatégorieQuiz): Int = when (catégorie) {
+        CatégorieQuiz.SCIENCES -> R.string.category_sciences
+        CatégorieQuiz.HISTOIRE -> R.string.category_history
+        CatégorieQuiz.LANGUES -> R.string.category_languages
+        CatégorieQuiz.GÉOGRAPHIE -> R.string.category_geography
+        CatégorieQuiz.INFORMATIQUE -> R.string.category_informatique
+        CatégorieQuiz.AUTRE -> R.string.category_autre
     }
 
     // Bouton Jouer : pâle tant que le code n'a pas 5 caractères

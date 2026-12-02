@@ -86,7 +86,7 @@ class PrésentateurQuestionTest {
     }
 
     @Test
-    fun `Étant donné une seule réponse lorsqu'on quitte, on obtient une confirmation sans pouvoir enregistrer`() {
+    fun `Étant donné une seule réponse lorsqu'on quitte, on obtient une confirmation qui permet d'enregistrer`() {
         présentateur.surDémarrer(7)
         répondreBien(1)
 
