@@ -1,6 +1,7 @@
 package com.crosemont.qwizup
 
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Difficulté
 import com.crosemont.qwizup.presentation.ModèleQuiz.CarteDiscover
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir.MeilleurScore
@@ -22,7 +23,7 @@ class PrésentateurDétailQuizTest {
     // Faux modèle de Découvrir : deux quiz, le 1 est jouable et déjà joué
     private class FauxModèle(private val enPanne: Boolean = false) : ContratDécouvrir.IModèleDécouvrir {
         private val quiz = listOf(
-            CarteDiscover(1, CatégorieQuiz.SCIENCES, "Le système solaire", "Planètes et lunes", 5, 3),
+            CarteDiscover(1, CatégorieQuiz.SCIENCES, "Le système solaire", "Planètes et lunes", 5, 3, difficulté = Difficulté.DIFFICILE),
             CarteDiscover(2, CatégorieQuiz.HISTOIRE, "La Révolution tranquille", "Le Québec des années 1960", 4, 3)
         )
         val favoris = mutableSetOf<String>()
@@ -51,6 +52,9 @@ class PrésentateurDétailQuizTest {
         var bientôt: String? = null
         var fermée = false
         var erreur = false
+        var difficulté: Difficulté? = null
+
+        var difficultéReçue = false
 
         override fun afficherQuiz(
             catégorie: CatégorieQuiz, titre: String, description: String, nbQuestions: Int, duréeMinutes: Int
@@ -64,6 +68,10 @@ class PrésentateurDétailQuizTest {
         override fun afficherQuizBientôt(titre: String) { bientôt = titre }
         override fun fermer() { fermée = true }
         override fun afficherErreur() { erreur = true }
+        override fun afficherDifficulté(difficulté: Difficulté?) {
+            this.difficulté = difficulté
+            difficultéReçue = true
+        }
     }
 
     private lateinit var vue: FausseVue
@@ -153,5 +161,20 @@ class PrésentateurDétailQuizTest {
         présentateur.surRetourClique()
 
         assertTrue(vue.fermée)
+    }
+
+    @Test
+    fun `Étant donné le quiz 1 difficile lorsqu'on ouvre son détail, on obtient la difficulté Difficile`() {
+        présentateur.chargerQuiz(1)
+
+        assertEquals(Difficulté.DIFFICILE, vue.difficulté)
+    }
+
+    @Test
+    fun `Étant donné le quiz 2 sans difficulté lorsqu'on ouvre son détail, on obtient aucune difficulté`() {
+        présentateur.chargerQuiz(2)
+
+        assertTrue(vue.difficultéReçue)
+        assertNull(vue.difficulté)
     }
 }

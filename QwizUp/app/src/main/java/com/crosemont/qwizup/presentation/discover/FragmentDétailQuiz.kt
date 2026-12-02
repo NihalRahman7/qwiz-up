@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.crosemont.qwizup.R
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Difficulté
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir.MeilleurScore
 import com.crosemont.qwizup.presentation.discover.ContratDétailQuiz.IPrésentateurDétailQuiz
 import com.crosemont.qwizup.presentation.discover.ContratDétailQuiz.IVueDétailQuiz
@@ -36,6 +37,9 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
     private lateinit var texteMeilleurScore: TextView
     private lateinit var boutonFavori: MaterialButton
 
+    private lateinit var texteDifficulté: TextView
+
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         présentateur = FabriqueDétailQuiz.créerPrésentateur(requireContext().filesDir)
@@ -46,6 +50,7 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
         texteTitre = view.findViewById(R.id.text_titre)
         texteNbQuestions = view.findViewById(R.id.text_nb_questions)
         texteDurée = view.findViewById(R.id.text_duree)
+        texteDifficulté = view.findViewById(R.id.text_difficulte)
         texteDescription = view.findViewById(R.id.text_description)
         bandeauMeilleurScore = view.findViewById(R.id.bandeau_meilleur_score)
         texteMeilleurScore = view.findViewById(R.id.text_meilleur_score)
@@ -80,6 +85,17 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
         texteDurée.text = getString(R.string.detail_duree, duréeMinutes)
         texteDescription.text = description
         texteDescription.isVisible = description.isNotBlank()
+    }
+
+    override fun afficherDifficulté(difficulté: Difficulté?) {
+        // Pas de difficulté connue : pas de puce, plutôt qu'un faux « Moyen »
+        texteDifficulté.isVisible = difficulté != null
+        texteDifficulté.text = when (difficulté) {
+            Difficulté.FACILE -> getString(R.string.detail_difficulte_facile)
+            Difficulté.MOYEN -> getString(R.string.detail_difficulte_moyen)
+            Difficulté.DIFFICILE -> getString(R.string.detail_difficulte_difficile)
+            null -> ""
+        }
     }
 
     override fun afficherFavori(estFavori: Boolean) {

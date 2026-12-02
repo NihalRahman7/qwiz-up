@@ -185,4 +185,23 @@ class SourceHttpTest {
         assertEquals(TypeDeQuestion.CHOIX_MULTIPLE, question.type)
         assertEquals(listOf(true, false), question.réponses.map { it.estBonne })
     }
+
+    @Test
+    fun `Étant donné des questions avec leur difficulté lorsqu'on obtient les quiz, on obtient la difficulté la plus fréquente de chaque quiz`() {
+        répondre(
+            corps = """
+            {"data": [
+              {"quizId": "quiz-a", "quizTitle": "Linux", "category": "Linux", "difficulty": "HARD"},
+              {"quizId": "quiz-a", "quizTitle": "Linux", "category": "Linux", "difficulty": "HARD"},
+              {"quizId": "quiz-a", "quizTitle": "Linux", "category": "Linux", "difficulty": "EASY"},
+              {"quizId": "quiz-b", "quizTitle": "Docker", "category": "DevOps"}
+            ]}
+        """.trimIndent()
+        )
+
+        val quiz = créerSource().obtenirQuiz(10, 0)
+
+        // Linux : 2 questions HARD et 1 EASY ; Docker : l'API ne donne pas de difficulté
+        assertEquals(listOf("HARD", ""), quiz.map { it.difficulté })
+    }
 }
