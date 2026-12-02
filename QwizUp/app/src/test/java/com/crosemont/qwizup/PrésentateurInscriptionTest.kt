@@ -86,6 +86,20 @@ class PrésentateurInscriptionTest {
     }
 
     @Test
+    fun `Étant donné un nom d'utilisateur avec un espace lorsqu'on tape, on obtient le bouton désactivé`() {
+        présentateur.surChampsModifiés("maya tremblay", "maya@exemple.ca", "motdepasse1", "motdepasse1")
+
+        assertEquals(false, vue.boutonActif)
+    }
+
+    @Test
+    fun `Étant donné un nom d'utilisateur avec des espaces au début et à la fin lorsqu'on tape, on obtient le bouton activé`() {
+        présentateur.surChampsModifiés("  maya_t ", "maya@exemple.ca", "motdepasse1", "motdepasse1")
+
+        assertEquals(true, vue.boutonActif)
+    }
+
+    @Test
     fun `Étant donné un courriel sans arobase lorsqu'on tape, on obtient le bouton désactivé`() {
         présentateur.surChampsModifiés("maya_t", "maya.exemple.ca", "motdepasse1", "motdepasse1")
 

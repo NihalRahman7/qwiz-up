@@ -38,6 +38,10 @@ class PrésentateurInscription(
         vue = null
     }
 
+    // Un nom d'utilisateur valide n'a pas d'espace (on ignore ceux du début et de la fin, qui sont enlevés)
+    private fun estNomValide(nom: String): Boolean =
+        nom.isNotBlank() && nom.trim().none { it.isWhitespace() }
+
     // Un mot de passe valide a 8 caractères ou plus, avec au moins un chiffre
     private fun estMotDePasseValide(motDePasse: String): Boolean =
         motDePasse.length >= 8 && motDePasse.any { it.isDigit() }
@@ -48,7 +52,7 @@ class PrésentateurInscription(
 
         // Bouton actif seulement quand tout est valide
         vue?.activerCréation(
-            nom.isNotBlank() && courriel.contains("@") && estMotDePasseValide(motDePasse) && identiques
+            estNomValide(nom) && courriel.contains("@") && estMotDePasseValide(motDePasse) && identiques
         )
     }
 

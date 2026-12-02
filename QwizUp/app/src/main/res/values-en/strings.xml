@@ -199,6 +199,7 @@
     <string name="connexion_label_nom">Username</string>
     <string name="connexion_label_mot_de_passe">Password</string>
     <string name="connexion_mot_de_passe_oublie">Forgot password?</string>
+    <string name="connexion_mot_de_passe_oublie_bientot">This feature is coming soon.</string>
     <string name="connexion_bouton">Log in</string>
     <string name="connexion_pas_de_compte">No account yet?</string>
     <string name="connexion_creer_compte">Create an account</string>
@@ -208,7 +209,7 @@
     <string name="inscription_retour">Back</string>
     <string name="inscription_titre">Create your account.</string>
     <string name="inscription_label_nom">Username</string>
-    <string name="inscription_aide_nom">This is the name your class will see.</string>
+    <string name="inscription_aide_nom">This is the name your class will see. No spaces.</string>
     <string name="inscription_label_courriel">Email</string>
     <string name="inscription_label_mot_de_passe">Password</string>
     <string name="inscription_aide_mot_de_passe">8 characters minimum, with at least one number.</string>
@@ -274,8 +275,8 @@
     <string name="creer_tous_mes_quiz_texte">Codes and published quizzes in Library</string>
 
     <string name="publie_titre">Your quiz is published</string>
-    <string name="publie_sous_titre">“%1$s” is published. Share the code with your class.</string>
-    <string name="publie_code_classe">Code for your class</string>
+    <string name="publie_sous_titre">“%1$s” is published. Here is the code.</string>
+    <string name="publie_code_classe">Quiz code</string>
     <string name="publie_copier">Copy</string>
     <string name="publie_copie">Copied</string>
     <string name="publie_partager">Share</string>

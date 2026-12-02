@@ -141,13 +141,15 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), IVueProfil {
 
     override fun afficherProfil(nomAffiché: String, nomUtilisateur: String, courriel: String) {
         texteNom.text = nomAffiché
-        texteIdentifiant.text = getString(R.string.profil_identifiant, nomUtilisateur, courriel)
+        // L'initiale du nom dans le cercle (on la voit quand il n'y a pas de photo)
+        texteInitiale.text = nomAffiché.trim().take(1).uppercase()
         texteIdentifiant.isVisible = true
         texteIdentifiant.text = if (courriel.isBlank()) {
             getString(R.string.profil_identifiant_sans_courriel, nomUtilisateur)
         } else {
             getString(R.string.profil_identifiant, nomUtilisateur, courriel)
-        }    }
+        }
+    }
 
     override fun afficherInvité() {
         val invité = getString(R.string.profil_invite)
