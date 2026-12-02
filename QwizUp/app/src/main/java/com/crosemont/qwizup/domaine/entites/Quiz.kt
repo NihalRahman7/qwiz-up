@@ -5,5 +5,6 @@ data class Quiz(
     val catégorie: String,
     val nbQuestions: Int,
     val description: String = "",
-    val questions: List<Question> = emptyList()
+    val questions: List<Question> = emptyList(),
+    val difficulté: String = ""
 )
