@@ -6,7 +6,9 @@ import com.crosemont.qwizup.domaine.entites.Quiz
 import com.crosemont.qwizup.domaine.entites.Réponse
 import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.AccèsQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Difficulté
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.TypeQuestion
 import com.crosemont.qwizup.presentation.ModèleQuiz
 import org.junit.Assert.assertEquals
@@ -20,6 +22,36 @@ class ModèleQuizTest {
 
     private fun modèleChargé(vararg quiz: Quiz) =
         ModèleQuiz(ObtenirQuiz(SourceFixe(quiz.toList()))).apply { chargerQuizDiscover() }
+
+    /** Un quiz créé dans l'app, avec une question, publié ou non, public ou privé. */
+    private fun quizCréé(id: Int, titre: String, publié: Boolean, accès: AccèsQuiz) = ModèleQuiz.QuizCréer(
+        id, titre, "", CatégorieQuiz.SCIENCES, Difficulté.MOYEN, accès,
+        listOf(ModèleQuiz.QuestionCréer("2 + 2?", TypeQuestion.CHOIX_MULTIPLE, listOf("3", "4", "5", "6"), setOf(1))),
+        estPublié = publié
+    )
+
+    @Test
+    fun `Étant donné des quiz créés lorsqu'on ouvre Découvrir, on obtient seulement ceux publiés en Public`() {
+        val créés = listOf(
+            quizCréé(1, "Quiz public", publié = true, accès = AccèsQuiz.TOUT_LE_MONDE),
+            quizCréé(2, "Quiz privé", publié = true, accès = AccèsQuiz.AVEC_CODE),
+            quizCréé(3, "Brouillon public", publié = false, accès = AccèsQuiz.TOUT_LE_MONDE)
+        )
+        val modèle = ModèleQuiz(ObtenirQuiz(SourceFixe(emptyList())), lireQuizCréés = { créés })
+            .apply { chargerQuizDiscover() }
+
+        assertEquals(listOf("Quiz public"), modèle.obtenirQuizDiscover(null, "").map { it.titre })
+    }
+
+    @Test
+    fun `Étant donné un quiz créé public et un quiz de l'API lorsqu'on cherche son titre, on trouve le quiz créé`() {
+        val créés = listOf(quizCréé(1, "Les planètes", publié = true, accès = AccèsQuiz.TOUT_LE_MONDE))
+        val modèle = ModèleQuiz(ObtenirQuiz(SourceFixe(listOf(Quiz("Docker", "DevOps", 1)))), lireQuizCréés = { créés })
+            .apply { chargerQuizDiscover() }
+
+        assertEquals(listOf("Les planètes", "Docker"), modèle.obtenirQuizDiscover(null, "").map { it.titre })
+        assertEquals(listOf("Les planètes"), modèle.obtenirQuizDiscover(null, "planete").map { it.titre })
+    }
 
     @Test
     fun `Étant donné des quiz de l'API avec des catégories en anglais lorsqu'on les charge, on obtient les bonnes catégories de l'app`() {

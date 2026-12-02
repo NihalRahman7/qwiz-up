@@ -13,7 +13,9 @@ private const val PREMIER_ID_SANS_QUESTIONS = 1000
 
 class ModèleQuiz(
     private val service: ObtenirQuiz = ObtenirQuiz(),
-    private val hasard: Random = Random.Default
+    private val hasard: Random = Random.Default,
+    // Les quiz créés dans l'app (écran Créer). Vide par défaut : CatalogueCommun branche la vraie source
+    private val lireQuizCréés: () -> List<ModèleQuiz.QuizCréer> = { emptyList() }
 ) {
 
     // Discover
@@ -77,7 +79,11 @@ class ModèleQuiz(
         recherche: String
     ): List<CarteDiscover> {
         val texte = simplifier(recherche.trim())
-        return quizDiscover.filter { quiz ->
+        // Les quiz créés publiés en Public d'abord, puis ceux de l'API (sans doublon)
+        val créés = cartesCrééesPubliques()
+        val idsCréés = créés.map { it.id }.toSet()
+        val tous = créés + quizDiscover.filter { it.id !in idsCréés }
+        return tous.filter { quiz ->
             val bonneCategorie = catégorie == null || quiz.catégorie == catégorie
             val contientTexte = texte.isEmpty() ||
                     simplifier(quiz.titre).contains(texte) ||
@@ -85,6 +91,26 @@ class ModèleQuiz(
             bonneCategorie && contientTexte
         }
     }
+
+    /**
+     * Les quiz créés dans l'app, publiés en Public : l'écran Options promet qu'ils sont
+     * « visibles par tout le monde dans Découvrir ». Les privés et les brouillons restent cachés.
+     * Lus à chaque appel : un quiz qu'on vient de publier apparaît tout de suite.
+     */
+    private fun cartesCrééesPubliques(): List<CarteDiscover> =
+        lireQuizCréés()
+            .filter { it.estPublié && it.accès == ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE }
+            .map { quiz ->
+                val nb = quiz.questions.size
+                CarteDiscover(
+                    id = quiz.id,
+                    catégorie = quiz.catégorie,
+                    titre = quiz.titre,
+                    description = quiz.description,
+                    nbQuestions = nb,
+                    dureeMinutes = (nb / 2).coerceAtLeast(1)
+                )
+            }
 
     /**
      * Les entités n'ont plus d'identifiant : la présentation numérote ses cartes elle-même.

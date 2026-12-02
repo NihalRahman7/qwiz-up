@@ -1,6 +1,7 @@
 package com.crosemont.qwizup.presentation
 
 import com.crosemont.qwizup.BuildConfig
+import com.crosemont.qwizup.accèsAuxDonnées.SourceQuizCréésBidon
 import com.crosemont.qwizup.accèsAuxDonnées.http.SourceHttp
 import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 
@@ -11,6 +12,10 @@ import com.crosemont.qwizup.domaine.service.ObtenirQuiz
  */
 object CatalogueCommun {
     val modèleQuiz: ModèleQuiz by lazy {
-        ModèleQuiz(ObtenirQuiz(SourceHttp(cléApi = BuildConfig.QUIZ_API_KEY)))
+        ModèleQuiz(
+            ObtenirQuiz(SourceHttp(cléApi = BuildConfig.QUIZ_API_KEY)),
+            // Les quiz créés publiés en Public apparaissent aussi dans Découvrir
+            lireQuizCréés = { SourceQuizCréésBidon.lireMaintenant() }
+        )
     }
 }
