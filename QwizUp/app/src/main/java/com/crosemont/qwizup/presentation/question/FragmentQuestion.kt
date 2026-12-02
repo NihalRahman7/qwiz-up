@@ -258,13 +258,20 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
         texteErreursRésultat.text = (total - score).toString()
     }
 
-    override fun demanderConfirmationQuitter() {
-        MaterialAlertDialogBuilder(requireContext())
+    override fun demanderConfirmationQuitter(peutEnregistrer: Boolean) {
+        val dialogue = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.question_confirmer_quitter_titre)
-            .setMessage(R.string.question_confirmer_quitter_message)
             .setNegativeButton(R.string.action_annuler, null)
-            .setPositiveButton(R.string.action_quitter) { _, _ -> présentateur.surQuitterConfirme() }
-            .show()
+        if (peutEnregistrer) {
+            // 2 réponses ou plus : on peut garder la partie et la continuer depuis l'accueil
+            dialogue.setMessage(R.string.question_confirmer_quitter_message_garder)
+                .setNeutralButton(R.string.question_quitter_sans_enregistrer) { _, _ -> présentateur.surQuitterConfirme() }
+                .setPositiveButton(R.string.question_quitter_et_enregistrer) { _, _ -> présentateur.surQuitterEtEnregistrer() }
+        } else {
+            dialogue.setMessage(R.string.question_confirmer_quitter_message)
+                .setPositiveButton(R.string.action_quitter) { _, _ -> présentateur.surQuitterConfirme() }
+        }
+        dialogue.show()
     }
 
     override fun afficherErreur() {

@@ -149,9 +149,11 @@ class PrésentateurQuestion(
     override fun surQuitterClique() {
         // On demande une confirmation seulement si le joueur perdrait sa progression
         val partieEnCours = !partieTerminee && (indiceQuestion > 0 || aRepondu)
-        if (partieEnCours) vue?.demanderConfirmationQuitter()
+        if (partieEnCours) vue?.demanderConfirmationQuitter(peutEnregistrer = false)
         else vue?.fermer()
     }
+
+    override fun surQuitterEtEnregistrer() {}
 
     // Le joueur a confirmé qu'il veut quitter la partie. //
     override fun surQuitterConfirme() {

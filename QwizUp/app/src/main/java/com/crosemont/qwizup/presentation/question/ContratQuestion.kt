@@ -3,6 +3,7 @@ package com.crosemont.qwizup.presentation.question
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Présentateur
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.TypeQuestion
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Vue
+import com.crosemont.qwizup.domaine.entites.Progression
 import com.crosemont.qwizup.presentation.ModèleQuiz
 
 // Contrat de l'écran de jeu : affichage des questions, rétroaction et résultat final
@@ -41,8 +42,8 @@ interface ContratQuestion {
         // Affiche l'écran de fin avec le score
         fun afficherRésultat(titreQuiz: String, score: Int, total: Int, niveau: NiveauRésultat)
 
-        // Demande à l'utilisateur s'il veut vraiment quitter une partie en cours
-        fun demanderConfirmationQuitter()
+        // Demande si on quitte vraiment. peutEnregistrer : 2 réponses ou plus, on peut garder la partie pour plus tard
+        fun demanderConfirmationQuitter(peutEnregistrer: Boolean)
 
         // Le modèle n'a pas pu charger le quiz ou sauvegarder le résultat
         fun afficherErreur()
@@ -58,6 +59,8 @@ interface ContratQuestion {
         fun surRejouerClique()
         fun surQuitterClique()
         fun surQuitterConfirme()
+
+        fun surQuitterEtEnregistrer()
     }
 
     // Les fonctions sont « suspend » : elles peuvent lire ou écrire un fichier,
@@ -65,5 +68,8 @@ interface ContratQuestion {
     interface IModèleQuestion {
         suspend fun obtenirQuizAJouer(quizId: Int): ModèleQuiz.QuizCréer?
         suspend fun enregistrerPartie(quizId: Int, score: Int, total: Int)
+        suspend fun obtenirProgression(quizId: Int): Progression?
+        suspend fun enregistrerProgression(progression: Progression)
+        suspend fun effacerProgression(quizId: Int)
     }
 }

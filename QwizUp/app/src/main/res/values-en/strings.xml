@@ -178,6 +178,9 @@
     <string name="question_erreur">Unable to load or save the game.</string>
     <string name="resultat_reussite">Success</string>
     <string name="resultat_erreurs">Mistakes</string>
+    <string name="question_confirmer_quitter_message_garder">You can keep your game and continue it later from the home screen.</string>
+    <string name="question_quitter_et_enregistrer">Save and quit</string>
+    <string name="question_quitter_sans_enregistrer">Quit without saving</string>
 
     <!-- Créer : publication, plusieurs réponses, erreurs -->
     <string name="editeur_erreur_chargement">Couldn\'t open this quiz.</string>

@@ -192,6 +192,9 @@
     <string name="resultat_retour">Retour à l\'accueil</string>
     <string name="resultat_reussite">Réussite</string>
     <string name="resultat_erreurs">Erreurs</string>
+    <string name="question_confirmer_quitter_message_garder">Tu peux garder ta partie et la continuer plus tard depuis l\'accueil.</string>
+    <string name="question_quitter_et_enregistrer">Enregistrer et quitter</string>
+    <string name="question_quitter_sans_enregistrer">Quitter sans enregistrer</string>
 
     <!-- Bienvenue -->
     <string name="bienvenue_titre">Bienvenue sur QwizUp</string>
