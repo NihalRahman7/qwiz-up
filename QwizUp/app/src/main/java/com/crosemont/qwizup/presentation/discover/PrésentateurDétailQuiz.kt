@@ -49,6 +49,7 @@ class PrésentateurDétailQuiz(
             }
             quiz = trouvé
             vue?.afficherQuiz(trouvé.catégorie, trouvé.titre, trouvé.description, trouvé.nbQuestions, trouvé.dureeMinutes)
+            vue?.afficherDifficulté(trouvé.difficulté)
             vue?.afficherFavori(trouvé.estFavori)
 
             val meilleurScore = withContext(filArrièrePlan) { modèle.obtenirMeilleursScores() }[quizId]
