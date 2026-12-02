@@ -109,7 +109,8 @@ class ModèleDécouvrirTest {
         val modèle = ModèleDécouvrir(
             ObtenirFavoris(SourceLocaleBidon()),
             BasculerFavori(SourceLocaleBidon()),
-            ModèleQuiz(ObtenirQuiz(source))
+            // Aucun quiz créé : on teste seulement les quiz qui viennent du catalogue
+            ModèleQuiz(ObtenirQuiz(source), lireQuizCréés = { emptyList() })
         )
 
         assertEquals(listOf("Quiz de test"), quizDe(modèle).map { it.titre })

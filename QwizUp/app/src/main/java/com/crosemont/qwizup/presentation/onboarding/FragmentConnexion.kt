@@ -40,6 +40,8 @@ class FragmentConnexion : Fragment(R.layout.fragment_connexion), IVueConnexion {
         }
         view.findViewById<MaterialButton>(R.id.button_creer_compte)
             .setOnClickListener { présentateur.surCréerCompteClique() }
+        view.findViewById<MaterialButton>(R.id.button_retour)
+            .setOnClickListener { présentateur.surRetourClique() }
 
         // Mot de passe oublié : pas encore fait, on le dit au lieu de ne rien faire
         view.findViewById<View>(R.id.text_mot_de_passe_oublie).setOnClickListener {
