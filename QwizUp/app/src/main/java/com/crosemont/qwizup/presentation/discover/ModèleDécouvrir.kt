@@ -1,6 +1,7 @@
 package com.crosemont.qwizup.presentation.discover
 
-import com.crosemont.qwizup.domaine.service.ServiceFavoris
+import com.crosemont.qwizup.domaine.service.BasculerFavori
+import com.crosemont.qwizup.domaine.service.ObtenirFavoris
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
 import com.crosemont.qwizup.presentation.ModèleQuiz
@@ -10,25 +11,20 @@ import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
 
 /**
  * Modèle de l'écran Découvrir.
- * Les quiz viennent du catalogue (ModèleQuiz), les favoris de ServiceFavoris
+ * Les quiz viennent du catalogue (ModèleQuiz), les favoris de ObtenirFavoris et BasculerFavori
  * et les meilleurs scores de ServiceStatistiques (les parties jouées dans l'écran de jeu).
  */
 class ModèleDécouvrir(
-    private val serviceFavoris: ServiceFavoris,
+    private val obtenirFavoris: ObtenirFavoris,
+    private val basculerFavori: BasculerFavori,
     private val catalogue: ModèleQuiz = ModèleQuiz(),
     private val serviceStatistiques: ServiceStatistiques = ServiceStatistiques(SourceRésultatsBidon(emptyList())),
 ) : ContratDécouvrir.IModèleDécouvrir {
 
-    @Volatile
-    private var catalogueChargé = false
-
     override suspend fun obtenirQuiz(catégorie: CatégorieQuiz?, recherche: String): List<CarteDiscover> {
         // Les quiz viennent du service, chargés une seule fois
-        if (!catalogueChargé) {
-            catalogue.chargerQuizDiscover()
-            catalogueChargé = true
-        }
-        val favoris = serviceFavoris.obtenirFavoris()
+        catalogue.chargerSiNécessaire()
+        val favoris = obtenirFavoris.exécuter()
         return catalogue.obtenirQuizDiscover(catégorie, recherche)
             .map { it.copy(estFavori = it.titre in favoris) }
     }
@@ -38,9 +34,9 @@ class ModèleDécouvrir(
             .mapValues { (_, partie) -> MeilleurScore(partie.score, partie.total) }
 
     override suspend fun basculerFavori(titre: String) {
-        serviceFavoris.basculerFavori(titre)
+        basculerFavori.exécuter(titre)
     }
 
     override suspend fun estJouable(quizId: Int): Boolean =
-        catalogue.obtenirQuizÀJouer(quizId) != null
+        catalogue.obtenirQuizÀJouer(quizId)?.questions?.isNotEmpty() == true
 }

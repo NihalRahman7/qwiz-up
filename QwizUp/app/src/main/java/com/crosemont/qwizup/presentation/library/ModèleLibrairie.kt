@@ -1,7 +1,7 @@
 package com.crosemont.qwizup.presentation.library
 
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsBidon
-import com.crosemont.qwizup.domaine.service.ServiceFavoris
+import com.crosemont.qwizup.domaine.service.ObtenirFavoris
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
 import com.crosemont.qwizup.presentation.ModèleQuiz
@@ -10,7 +10,7 @@ import com.crosemont.qwizup.presentation.library.ContratLibrairie.OngletLibrairi
 
 
 class ModèleLibrairie(
-    private val serviceFavoris: ServiceFavoris,
+    private val obtenirFavoris: ObtenirFavoris,
     private val catalogue: ModèleQuiz = ModèleQuiz(),
     // Les parties jouées : sert à l'onglet Complétés (aucune partie par défaut)
     private val serviceStatistiques: ServiceStatistiques = ServiceStatistiques(SourceRésultatsBidon(emptyList())),
@@ -18,10 +18,13 @@ class ModèleLibrairie(
 
     override suspend fun obtenirQuiz(onglet: OngletLibrairie): List<CarteLibrary> =
         when (onglet) {
-            OngletLibrairie.FAVORIS -> obtenirFavoris()
+            OngletLibrairie.FAVORIS -> obtenirCartesFavoris()
             OngletLibrairie.COMPLÉTÉS -> obtenirComplétés()
             OngletLibrairie.CRÉES -> catalogue.obternirCrees()
         }
+
+    override suspend fun estJouable(quizId: Int): Boolean =
+        catalogue.obtenirQuizÀJouer(quizId)?.questions?.isNotEmpty() == true
 
     /** Les quiz réussis à 100 %. Un résultat dont le quiz n'existe plus est ignoré. */
     private fun obtenirComplétés(): List<CarteLibrary> =
@@ -33,14 +36,15 @@ class ModèleLibrairie(
                     quiz.titre,
                     "${if (nb == 1) "1 question" else "$nb questions"} · toutes bonnes",
                     badge = "100 %",
-                    typeBadge = ContratLibrairie.TypeBadge.PROGRESSION   // badge vert
+                    typeBadge = ContratLibrairie.TypeBadge.PROGRESSION,   // badge vert
+                    catégorie = quiz.catégorie
                 )
             }
         }
 
-    private suspend fun obtenirFavoris(): List<CarteLibrary> {
-        val favoris = serviceFavoris.obtenirFavoris()
-        catalogue.chargerQuizDiscover()   // les quiz viennent de ServiceQuiz
+    private fun obtenirCartesFavoris(): List<CarteLibrary> {
+        val favoris = obtenirFavoris.exécuter()
+        catalogue.chargerSiNécessaire()
         return catalogue.obtenirQuizDiscover(null, "")
             .filter { it.titre in favoris }
             .map { quiz ->
@@ -49,7 +53,8 @@ class ModèleLibrairie(
                     quiz.titre,
                     "${nomCatégorie(quiz.catégorie)} · ${quiz.nbQuestions} questions",
                     badge = null,   // pas de badge pour un favori
-                    typeBadge = ContratLibrairie.TypeBadge.NOUVEAU
+                    typeBadge = ContratLibrairie.TypeBadge.NOUVEAU,
+                    catégorie = quiz.catégorie
                 )
             }
     }
