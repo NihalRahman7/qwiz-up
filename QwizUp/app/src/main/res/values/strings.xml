@@ -162,6 +162,7 @@
     <string name="librairie_quiz_soon">Le quiz « %1$s » arrive bientôt!</string>
     <string name="librairie_modifier">Modifier</string>
     <string name="librairie_code_a_venir">Le code apparaît à la publication</string>
+    <string name="librairie_erreur_jeu">mpossible d\'ouvrir ce quiz pour l\'instant.</string>
 
     <!--  Les String de l'écran Question (jeu)   -->
     <string name="question_quitter">Quitter le quiz</string>

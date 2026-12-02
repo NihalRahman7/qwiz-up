@@ -140,6 +140,9 @@
         <action
             android:id="@+id/action_librairie_vers_editeur"
             app:destination="@id/editeurQuizFragment" />
+        <action
+            android:id="@+id/action_librairie_vers_question"
+            app:destination="@id/questionFragment" />
     </fragment>
 
     <fragment

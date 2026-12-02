@@ -23,7 +23,9 @@ interface ContratLibrairie {
         )
 
         fun afficherMessageVide(message: String)
-        fun ouvrirDétails(quizId: Int, titre: String)
+        fun ouvrirQuiz(quizId: Int)
+        fun afficherQuizBientôt(titre: String)
+        fun afficherErreur()
 
         fun ouvrirÉditeur(quizId: Int)
     }
@@ -37,5 +39,6 @@ interface ContratLibrairie {
 
     interface IModèleLibrairie {
         suspend fun obtenirQuiz(onglet: OngletLibrairie): List<ModèleQuiz.CarteLibrary>
+        suspend fun estJouable(quizId: Int): Boolean
     }
 }

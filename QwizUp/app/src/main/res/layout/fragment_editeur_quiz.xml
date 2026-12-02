@@ -37,9 +37,9 @@
                 android:id="@+id/text_etape"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/figtree_bold"
-                android:textColor="@color/encre_secondaire"
-                android:textSize="14sp"
+                android:fontFamily="@font/figtree_extrabold"
+                android:textColor="@color/encre"
+                android:textSize="18sp"
                 tools:text="Nouveau quiz · Étape 1 sur 4" />
 
             <TextView
@@ -48,6 +48,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/figtree_extrabold"
                 android:textColor="@color/encre"
+                android:visibility="gone"
                 android:textSize="24sp"
                 tools:text="Les bases" />
         </LinearLayout>

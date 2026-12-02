@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
@@ -27,22 +28,8 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
     private lateinit var présentateur: ContratLibrairie.IPrésentateurLibrary
     private lateinit var messageVide: TextView
 
-    // Les cartes du XML
-    private lateinit var cartes: List<MaterialCardView>
-    private lateinit var titres: List<TextView>
-    private lateinit var sousTitres: List<TextView>
-    private lateinit var cartesBadges: List<MaterialCardView>
-    private lateinit var textesBadges: List<TextView>
-
-    // Le carré de la catégorie, et la ligne du bas de « Mes quiz » (code et Modifier)
-    private lateinit var carrésCatégorie: List<MaterialCardView>
-    private lateinit var icônesCatégorie: List<ImageView>
-    private lateinit var lignesCréé: List<View>
-    private lateinit var textesCode: List<TextView>
-    private lateinit var boutonsModifier: List<View>
-
-    private val quizIds = IntArray(NB_CARTES)
-    private var prochaineCarte = 0
+    // Les cartes de l'onglet choisi : une par quiz, ajoutées dans cette liste
+    private lateinit var listeCartes: LinearLayout
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -54,39 +41,9 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         messageVide = view.findViewById(R.id.messageVide)
-
-        cartes = listOf(R.id.carte1, R.id.carte2, R.id.carte3)
-            .map { view.findViewById<MaterialCardView>(it) }
-        titres = listOf(R.id.titre1, R.id.titre2, R.id.titre3)
-            .map { view.findViewById<TextView>(it) }
-        sousTitres = listOf(R.id.soustitre1, R.id.soustitre2, R.id.soustitre3)
-            .map { view.findViewById<TextView>(it) }
-        cartesBadges = listOf(R.id.badge1, R.id.badge2, R.id.badge3)
-            .map { view.findViewById<MaterialCardView>(it) }
-        textesBadges = listOf(R.id.txtBadge1, R.id.txtBadge2, R.id.txtBadge3)
-            .map { view.findViewById<TextView>(it) }
-        carrésCatégorie = listOf(R.id.carre_categorie1, R.id.carre_categorie2, R.id.carre_categorie3)
-            .map { view.findViewById<MaterialCardView>(it) }
-        icônesCatégorie = listOf(R.id.icone_categorie1, R.id.icone_categorie2, R.id.icone_categorie3)
-            .map { view.findViewById<ImageView>(it) }
-        lignesCréé = listOf(R.id.ligne_cree1, R.id.ligne_cree2, R.id.ligne_cree3)
-            .map { view.findViewById<View>(it) }
-        textesCode = listOf(R.id.text_code1, R.id.text_code2, R.id.text_code3)
-            .map { view.findViewById<TextView>(it) }
-        boutonsModifier = listOf(R.id.button_modifier1, R.id.button_modifier2, R.id.button_modifier3)
-            .map { view.findViewById<View>(it) }
+        listeCartes = view.findViewById(R.id.liste_cartes)
 
         présentateur = FabriqueLibrairie.creerPresentateur(requireContext().filesDir)
-
-        // Chaque clic est transmis au présentateur
-        cartes.forEachIndexed { index, carte ->
-            carte.setOnClickListener {
-                présentateur.surQuizClique(quizIds[index], titres[index].text.toString())
-            }
-        }
-        boutonsModifier.forEachIndexed { index, bouton ->
-            bouton.setOnClickListener { présentateur.surModifierClique(quizIds[index]) }
-        }
 
         view.findViewById<MaterialButtonToggleGroup>(R.id.tabs)
             .addOnButtonCheckedListener { _, btnId, estCoche ->
@@ -113,9 +70,8 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
     }
 
     override fun viderCartes() {
-        prochaineCarte = 0
         messageVide.visibility = View.GONE
-        cartes.forEach { it.visibility = View.GONE }
+        listeCartes.removeAllViews()
     }
 
     override fun ajouterCarteQuiz(
@@ -128,52 +84,60 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
         code: String?,
         estCréé: Boolean
     ) {
-        if (prochaineCarte >= NB_CARTES) return // Le XML n'a que trois cartes
-        val i = prochaineCarte++
         val contexte = requireContext()
+        val carte = layoutInflater.inflate(R.layout.item_carte_librairie, listeCartes, false)
 
-        quizIds[i] = id
-        titres[i].text = titre
-        sousTitres[i].text = sousTitre
+        carte.findViewById<TextView>(R.id.titre).text = titre
+        carte.findViewById<TextView>(R.id.soustitre).text = sousTitre
 
         // Carré : couleur et icône de la catégorie (violet ▶ si on ne la connaît pas)
+        val carré = carte.findViewById<MaterialCardView>(R.id.carre_categorie)
+        val icône = carte.findViewById<ImageView>(R.id.icone_categorie)
         if (catégorie == null) {
-            carrésCatégorie[i].setCardBackgroundColor(ContextCompat.getColor(contexte, R.color.primaire))
-            icônesCatégorie[i].setImageResource(R.drawable.ic_play)
+            carré.setCardBackgroundColor(ContextCompat.getColor(contexte, R.color.primaire))
+            icône.setImageResource(R.drawable.ic_play)
         } else {
-            carrésCatégorie[i].setCardBackgroundColor(ContextCompat.getColor(contexte, couleurCatégorie(catégorie)))
-            icônesCatégorie[i].setImageResource(icôneCatégorie(catégorie))
+            carré.setCardBackgroundColor(ContextCompat.getColor(contexte, couleurCatégorie(catégorie)))
+            icône.setImageResource(icôneCatégorie(catégorie))
         }
 
+        // Badge : sa couleur dépend du type
+        val carteBadge = carte.findViewById<MaterialCardView>(R.id.badge)
+        val texteBadge = carte.findViewById<TextView>(R.id.txtBadge)
         if (badge == null) {
-            cartesBadges[i].visibility = View.GONE
+            carteBadge.visibility = View.GONE
         } else {
-            cartesBadges[i].visibility = View.VISIBLE
-            textesBadges[i].text = badge
+            carteBadge.visibility = View.VISIBLE
+            texteBadge.text = badge
             val (fond, texte) = when (typeBadge) {
                 TypeBadge.PROGRESSION -> R.color.primaire_clair to R.color.primaire_fonce
                 TypeBadge.NOUVEAU -> R.color.soleil_clair to R.color.soleil_texte
                 TypeBadge.SCORE -> R.color.menthe_clair to R.color.menthe_texte
             }
-            cartesBadges[i].setCardBackgroundColor(ContextCompat.getColor(contexte, fond))
-            textesBadges[i].setTextColor(ContextCompat.getColor(contexte, texte))
+            carteBadge.setCardBackgroundColor(ContextCompat.getColor(contexte, fond))
+            texteBadge.setTextColor(ContextCompat.getColor(contexte, texte))
         }
 
         // Mes quiz : le code en violet avec un #, ou « Le code apparaît à la publication »
-        lignesCréé[i].isVisible = estCréé
+        carte.findViewById<View>(R.id.ligne_cree).isVisible = estCréé
+        val texteCode = carte.findViewById<TextView>(R.id.text_code)
         if (code != null) {
-            textesCode[i].text = code
-            textesCode[i].setTextColor(ContextCompat.getColor(contexte, R.color.primaire_fonce))
-            textesCode[i].setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_diese, 0, 0, 0)
-            textesCode[i].textSize = 14f
+            texteCode.text = code
+            texteCode.setTextColor(ContextCompat.getColor(contexte, R.color.primaire_fonce))
+            texteCode.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_diese, 0, 0, 0)
+            texteCode.textSize = 14f
         } else {
-            textesCode[i].setText(R.string.librairie_code_a_venir)
-            textesCode[i].setTextColor(ContextCompat.getColor(contexte, R.color.encre_secondaire))
-            textesCode[i].setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
-            textesCode[i].textSize = 13f
+            texteCode.setText(R.string.librairie_code_a_venir)
+            texteCode.setTextColor(ContextCompat.getColor(contexte, R.color.encre_secondaire))
+            texteCode.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+            texteCode.textSize = 13f
         }
 
-        cartes[i].visibility = View.VISIBLE
+        // Chaque clic est transmis au présentateur
+        carte.setOnClickListener { présentateur.surQuizClique(id, titre) }
+        carte.findViewById<View>(R.id.button_modifier).setOnClickListener { présentateur.surModifierClique(id) }
+
+        listeCartes.addView(carte)
     }
 
     override fun afficherMessageVide(message: String) {
@@ -181,12 +145,17 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
         messageVide.visibility = View.VISIBLE
     }
 
-    override fun ouvrirDétails(quizId: Int, titre: String) {
-        Toast.makeText(
-            requireContext(),
-            getString(R.string.librairie_quiz_soon, titre),
-            Toast.LENGTH_SHORT
-        ).show()
+    override fun ouvrirQuiz(quizId: Int) {
+        val arguments = Bundle().apply { putInt("quizId", quizId) }
+        findNavController().navigate(R.id.action_librairie_vers_question, arguments)
+    }
+
+    override fun afficherQuizBientôt(titre: String) {
+        Toast.makeText(requireContext(), getString(R.string.librairie_quiz_soon, titre), Toast.LENGTH_SHORT).show()
+    }
+
+    override fun afficherErreur() {
+        Toast.makeText(requireContext(), R.string.librairie_erreur_jeu, Toast.LENGTH_SHORT).show()
     }
 
     // Ouvre l'éditeur sur ce quiz (le même que « Continuer » dans Créer)
@@ -214,8 +183,6 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
     }
 
     companion object {
-        private const val NB_CARTES = 3
-
         // Argument pour ouvrir la Librairie sur un onglet précis (ex. : après une publication)
         const val ARG_ONGLET = "onglet"
         const val ONGLET_MES_QUIZ = "mes_quiz"

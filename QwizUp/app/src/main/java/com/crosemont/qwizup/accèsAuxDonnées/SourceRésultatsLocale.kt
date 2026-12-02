@@ -3,6 +3,7 @@ package com.crosemont.qwizup.accèsAuxDonnées
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
 import java.io.File
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * Garde les résultats dans un fichier sur l'appareil.
@@ -15,14 +16,19 @@ class SourceRésultatsLocale(private val fichier: File) : SourceRésultats {
         return fichier.readLines()
             .filter { it.isNotBlank() }
             .map { ligne ->
-                val (quizId, score, total, date) = ligne.split(";")
-                RésultatPartie(quizId.toInt(), score.toInt(), total.toInt(), LocalDate.parse(date))
+                val (quizId, score, total, moment) = ligne.split(";")
+                RésultatPartie(quizId.toInt(), score.toInt(), total.toInt(), versSecondes(moment))
             }
     }
 
     override fun ajouterRésultat(resultat: RésultatPartie) {
-        fichier.appendText("${resultat.quizId};${resultat.score};${resultat.total};${resultat.date}\n") // On ajoute à la fin du fichier sans effacer les anciennes parties
+        fichier.appendText("${resultat.quizId};${resultat.score};${resultat.total};${resultat.dateSecondes}\n") // On ajoute à la fin du fichier sans effacer les anciennes parties
     }
+
+    // Nouveau formatage : déjà en secondes
+    private fun versSecondes(texte: String): Long =
+        if ('-' in texte) LocalDate.parse(texte).atTime(12, 0).atZone(ZoneId.systemDefault()).toEpochSecond()
+        else texte.toLong()
 
     companion object {
         const val NOM_FICHIER =

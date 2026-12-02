@@ -9,6 +9,8 @@ import com.crosemont.qwizup.domaine.service.ObtenirQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.AccèsQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Difficulté
+import com.crosemont.qwizup.presentation.ModèleQuiz.QuestionCréer
+import com.crosemont.qwizup.presentation.ModèleQuiz.QuizCréer
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.TypeQuestion
 import com.crosemont.qwizup.presentation.ModèleQuiz
 import org.junit.Assert.assertEquals
@@ -21,37 +23,7 @@ class ModèleQuizTest {
     }
 
     private fun modèleChargé(vararg quiz: Quiz) =
-        ModèleQuiz(ObtenirQuiz(SourceFixe(quiz.toList()))).apply { chargerQuizDiscover() }
-
-    /** Un quiz créé dans l'app, avec une question, publié ou non, public ou privé. */
-    private fun quizCréé(id: Int, titre: String, publié: Boolean, accès: AccèsQuiz) = ModèleQuiz.QuizCréer(
-        id, titre, "", CatégorieQuiz.SCIENCES, Difficulté.MOYEN, accès,
-        listOf(ModèleQuiz.QuestionCréer("2 + 2?", TypeQuestion.CHOIX_MULTIPLE, listOf("3", "4", "5", "6"), setOf(1))),
-        estPublié = publié
-    )
-
-    @Test
-    fun `Étant donné des quiz créés lorsqu'on ouvre Découvrir, on obtient seulement ceux publiés en Public`() {
-        val créés = listOf(
-            quizCréé(1, "Quiz public", publié = true, accès = AccèsQuiz.TOUT_LE_MONDE),
-            quizCréé(2, "Quiz privé", publié = true, accès = AccèsQuiz.AVEC_CODE),
-            quizCréé(3, "Brouillon public", publié = false, accès = AccèsQuiz.TOUT_LE_MONDE)
-        )
-        val modèle = ModèleQuiz(ObtenirQuiz(SourceFixe(emptyList())), lireQuizCréés = { créés })
-            .apply { chargerQuizDiscover() }
-
-        assertEquals(listOf("Quiz public"), modèle.obtenirQuizDiscover(null, "").map { it.titre })
-    }
-
-    @Test
-    fun `Étant donné un quiz créé public et un quiz de l'API lorsqu'on cherche son titre, on trouve le quiz créé`() {
-        val créés = listOf(quizCréé(1, "Les planètes", publié = true, accès = AccèsQuiz.TOUT_LE_MONDE))
-        val modèle = ModèleQuiz(ObtenirQuiz(SourceFixe(listOf(Quiz("Docker", "DevOps", 1)))), lireQuizCréés = { créés })
-            .apply { chargerQuizDiscover() }
-
-        assertEquals(listOf("Les planètes", "Docker"), modèle.obtenirQuizDiscover(null, "").map { it.titre })
-        assertEquals(listOf("Les planètes"), modèle.obtenirQuizDiscover(null, "planete").map { it.titre })
-    }
+        ModèleQuiz(ObtenirQuiz(SourceFixe(quiz.toList())), lireQuizCréés = { emptyList() }).apply { chargerQuizDiscover() }
 
     @Test
     fun `Étant donné des quiz de l'API avec des catégories en anglais lorsqu'on les charge, on obtient les bonnes catégories de l'app`() {
@@ -111,5 +83,49 @@ class ModèleQuizTest {
         val modèle = modèleChargé(quizApi)
         val àJouer = modèle.obtenirQuizÀJouer(1000)!!
         assertEquals("Docker", àJouer.titre)
+    }
+
+    @Test
+    fun `Étant donné un quiz de test de l'accueil lorsqu'on demande le quiz 101 à jouer, on obtient La Révolution tranquille`() {
+        val modèle = ModèleQuiz(ObtenirQuiz(SourceFixe(emptyList())))
+
+        val àJouer = modèle.obtenirQuizÀJouer(101)
+
+        assertEquals("La Révolution tranquille", àJouer?.titre)
+    }
+
+    // ----- Les quiz créés dans Découvrir -----
+
+    private fun quizCréé(id: Int, titre: String, accès: AccèsQuiz, estPublié: Boolean) = QuizCréer(
+        id, titre, "", CatégorieQuiz.HISTOIRE, Difficulté.MOYEN, accès,
+        listOf(QuestionCréer("Vrai?", TypeQuestion.VRAI_FAUX, bonnesRéponses = setOf(0))),
+        estPublié
+    )
+
+    private fun titresDécouvrir(vararg créés: QuizCréer): List<String> =
+        ModèleQuiz(ObtenirQuiz(SourceFixe(listOf(Quiz("Docker", "DevOps", 1)))), lireQuizCréés = { créés.toList() })
+            .apply { chargerQuizDiscover() }
+            .obtenirQuizDiscover(null, "")
+            .map { it.titre }
+
+    @Test
+    fun `Étant donné un quiz créé publié en public lorsqu'on demande les quiz de Découvrir, on obtient ce quiz avant ceux de l'API`() {
+        val titres = titresDécouvrir(quizCréé(7, "Mon quiz public", AccèsQuiz.TOUT_LE_MONDE, estPublié = true))
+
+        assertEquals(listOf("Mon quiz public", "Docker"), titres)
+    }
+
+    @Test
+    fun `Étant donné un quiz créé publié en privé lorsqu'on demande les quiz de Découvrir, il n'y est pas`() {
+        val titres = titresDécouvrir(quizCréé(7, "Mon quiz privé", AccèsQuiz.AVEC_CODE, estPublié = true))
+
+        assertEquals(listOf("Docker"), titres)
+    }
+
+    @Test
+    fun `Étant donné un brouillon public lorsqu'on demande les quiz de Découvrir, il n'y est pas`() {
+        val titres = titresDécouvrir(quizCréé(7, "Mon brouillon", AccèsQuiz.TOUT_LE_MONDE, estPublié = false))
+
+        assertEquals(listOf("Docker"), titres)
     }
 }

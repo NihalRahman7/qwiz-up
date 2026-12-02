@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.GridLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
@@ -19,7 +20,6 @@ import androidx.navigation.fragment.findNavController
 import com.crosemont.qwizup.R
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir.MeilleurScore
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -28,24 +28,11 @@ class VueDécouvrir : Fragment(), ContratDécouvrir.IVueDécouvrir {
     private lateinit var présentateur: ContratDécouvrir.IPrésentateurDécouvrir
     private lateinit var messageVide: TextView
 
-    // Les cartes du XML (toucher une carte ouvre le détail du quiz)
-    private lateinit var cartes: List<MaterialCardView>
-    private lateinit var catégories: List<TextView>
-    private lateinit var titres: List<TextView>
-    private lateinit var descriptions: List<TextView>
-    private lateinit var détails: List<TextView>
-    private lateinit var scores: List<TextView>
-    private lateinit var boutonsFavori: List<ImageButton>
-
-    // La couverture de chaque carte : couleur et grande icône de la catégorie
-    private lateinit var couvertures: List<View>
-    private lateinit var icônes: List<ImageView>
+    // La grille où l'on ajoute une carte par quiz (toucher une carte ouvre le détail du quiz)
+    private lateinit var grille: GridLayout
 
     // Les puces de catégorie (null = « Tous »)
     private lateinit var puces: Map<CatégorieQuiz?, Chip>
-
-    private val quizIds = IntArray(NB_CARTES)
-    private var prochaineCarte = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -58,24 +45,7 @@ class VueDécouvrir : Fragment(), ContratDécouvrir.IVueDécouvrir {
         super.onViewCreated(view, savedInstanceState)
         messageVide = view.findViewById(R.id.messageVide)
 
-        cartes = listOf(R.id.carte1, R.id.carte2, R.id.carte3, R.id.carte4)
-            .map { view.findViewById<MaterialCardView>(it) }
-        catégories = listOf(R.id.categorie1, R.id.categorie2, R.id.categorie3, R.id.categorie4)
-            .map { view.findViewById<TextView>(it) }
-        titres = listOf(R.id.titre1, R.id.titre2, R.id.titre3, R.id.titre4)
-            .map { view.findViewById<TextView>(it) }
-        descriptions = listOf(R.id.description1, R.id.description2, R.id.description3, R.id.description4)
-            .map { view.findViewById<TextView>(it) }
-        détails = listOf(R.id.details1, R.id.details2, R.id.details3, R.id.details4)
-            .map { view.findViewById<TextView>(it) }
-        scores = listOf(R.id.score1, R.id.score2, R.id.score3, R.id.score4)
-            .map { view.findViewById<TextView>(it) }
-        boutonsFavori = listOf(R.id.favori1, R.id.favori2, R.id.favori3, R.id.favori4)
-            .map { view.findViewById<ImageButton>(it) }
-        couvertures = listOf(R.id.couverture1, R.id.couverture2, R.id.couverture3, R.id.couverture4)
-            .map { view.findViewById<View>(it) }
-        icônes = listOf(R.id.icone1, R.id.icone2, R.id.icone3, R.id.icone4)
-            .map { view.findViewById<ImageView>(it) }
+        grille = view.findViewById(R.id.grilleQuiz)
 
         puces = mapOf(
             null to view.findViewById<Chip>(R.id.chip_all),
@@ -89,22 +59,12 @@ class VueDécouvrir : Fragment(), ContratDécouvrir.IVueDécouvrir {
 
         présentateur = FabriqueDécouvrir.créerPrésentateur(requireContext().filesDir)
 
-        boutonsFavori.forEachIndexed { index, bouton ->
-            bouton.setOnClickListener { présentateur.basculerFavori(quizIds[index]) }
-        }
-        // Toucher une carte ouvre le détail de ce quiz
-        cartes.forEachIndexed { index, carte ->
-            carte.setOnClickListener { présentateur.ouvrirDétail(quizIds[index]) }
-        }
         puces.forEach { (catégorie, puce) ->
             puce.setOnClickListener { présentateur.choisirCatégorie(catégorie) }
         }
         view.findViewById<EditText>(R.id.edit_search).doAfterTextChanged { texte ->
             présentateur.rechercher(texte?.toString().orEmpty())
         }
-
-        // Les cartes restent cachées jusqu'à ce que les quiz arrivent
-        cartes.forEach { it.visibility = View.GONE }
 
         présentateur.attacherVue(this)
     }
@@ -115,9 +75,8 @@ class VueDécouvrir : Fragment(), ContratDécouvrir.IVueDécouvrir {
     }
 
     override fun viderQuiz() {
-        prochaineCarte = 0
         messageVide.visibility = View.GONE
-        cartes.forEach { it.visibility = View.GONE }
+        grille.removeAllViews()
     }
 
     override fun ajouterQuiz(
@@ -130,43 +89,52 @@ class VueDécouvrir : Fragment(), ContratDécouvrir.IVueDécouvrir {
         estFavori: Boolean,
         meilleurScore: MeilleurScore?
     ) {
-        if (prochaineCarte >= NB_CARTES) return // Le XML n'a que quatre cartes
-        val i = prochaineCarte++
         val contexte = requireContext()
+        val carte = LayoutInflater.from(contexte).inflate(R.layout.item_quiz_decouvrir, grille, false)
 
-        quizIds[i] = id
-        catégories[i].setText(nomCatégorie(catégorie))
-        titres[i].text = titre
-        descriptions[i].text = description
-        détails[i].text = getString(R.string.discover_quiz_details, nbQuestions, duréeMinutes)
+        // Deux colonnes de même largeur
+        carte.layoutParams = GridLayout.LayoutParams(carte.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            width = 0
+            columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+        }
+
+        carte.findViewById<TextView>(R.id.categorie).setText(nomCatégorie(catégorie))
+        carte.findViewById<TextView>(R.id.titre).text = titre
+        carte.findViewById<TextView>(R.id.description).text = description
+        carte.findViewById<TextView>(R.id.details).text =
+            getString(R.string.discover_quiz_details, nbQuestions, duréeMinutes)
 
         // Couverture de la couleur de la catégorie, avec sa grande icône pâle
-        couvertures[i].setBackgroundColor(ContextCompat.getColor(contexte, couleurCatégorie(catégorie)))
-        icônes[i].setImageResource(icôneCatégorie(catégorie))
+        carte.findViewById<View>(R.id.couverture)
+            .setBackgroundColor(ContextCompat.getColor(contexte, couleurCatégorie(catégorie)))
+        carte.findViewById<ImageView>(R.id.icone).setImageResource(icôneCatégorie(catégorie))
 
         // Étoile pleine (jaune) si le quiz est dans les favoris, sinon étoile vide (blanche)
+        val boutonFavori = carte.findViewById<ImageButton>(R.id.favori)
         if (estFavori) {
-            boutonsFavori[i].setImageResource(R.drawable.ic_star_filled)
-            boutonsFavori[i].imageTintList = null
-            boutonsFavori[i].contentDescription = getString(R.string.discover_remove_favorite)
+            boutonFavori.setImageResource(R.drawable.ic_star_filled)
+            boutonFavori.imageTintList = null
+            boutonFavori.contentDescription = getString(R.string.discover_remove_favorite)
         } else {
-            boutonsFavori[i].setImageResource(R.drawable.ic_star_outline)
-            boutonsFavori[i].imageTintList =
-                ColorStateList.valueOf(ContextCompat.getColor(contexte, R.color.white))
-            boutonsFavori[i].contentDescription = getString(R.string.discover_add_favorite)
+            boutonFavori.setImageResource(R.drawable.ic_star_outline)
+            boutonFavori.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(contexte, R.color.white))
+            boutonFavori.contentDescription = getString(R.string.discover_add_favorite)
         }
+        boutonFavori.setOnClickListener { présentateur.basculerFavori(id) }
 
         // Meilleur score en pourcentage (en vert) si le quiz a déjà été joué
+        val score = carte.findViewById<TextView>(R.id.score)
         if (meilleurScore != null && meilleurScore.total > 0) {
             val pourcentage = meilleurScore.score * 100 / meilleurScore.total
-            scores[i].text = getString(R.string.discover_best_score, pourcentage)
-            scores[i].setTextColor(ContextCompat.getColor(contexte, R.color.menthe_texte))
+            score.text = getString(R.string.discover_best_score, pourcentage)
+            score.setTextColor(ContextCompat.getColor(contexte, R.color.menthe_texte))
         } else {
-            scores[i].setText(R.string.discover_not_played)
-            scores[i].setTextColor(ContextCompat.getColor(contexte, R.color.encre_secondaire))
+            score.setText(R.string.discover_not_played)
+            score.setTextColor(ContextCompat.getColor(contexte, R.color.encre_secondaire))
         }
 
-        cartes[i].visibility = View.VISIBLE
+        carte.setOnClickListener { présentateur.ouvrirDétail(id) }
+        grille.addView(carte)
     }
 
     override fun afficherAucunRésultat() {
@@ -263,9 +231,5 @@ class VueDécouvrir : Fragment(), ContratDécouvrir.IVueDécouvrir {
         CatégorieQuiz.GÉOGRAPHIE -> R.drawable.ic_globe
         CatégorieQuiz.INFORMATIQUE -> R.drawable.ic_couverture_informatique
         CatégorieQuiz.AUTRE -> R.drawable.ic_couverture_autre
-    }
-
-    companion object {
-        private const val NB_CARTES = 4
     }
 }
