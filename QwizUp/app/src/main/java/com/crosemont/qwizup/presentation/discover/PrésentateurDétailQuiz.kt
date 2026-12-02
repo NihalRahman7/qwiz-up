@@ -1,5 +1,6 @@
 package com.crosemont.qwizup.presentation.discover
 
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.AccèsQuiz
 import com.crosemont.qwizup.presentation.ModèleQuiz.CarteDiscover
 import com.crosemont.qwizup.presentation.discover.ContratDétailQuiz.IPrésentateurDétailQuiz
 import com.crosemont.qwizup.presentation.discover.ContratDétailQuiz.IVueDétailQuiz
@@ -51,6 +52,12 @@ class PrésentateurDétailQuiz(
             vue?.afficherQuiz(trouvé.catégorie, trouvé.titre, trouvé.description, trouvé.nbQuestions, trouvé.dureeMinutes)
             vue?.afficherDifficulté(trouvé.difficulté)
             vue?.afficherFavori(trouvé.estFavori)
+
+            // Un de tes quiz publiés : on montre son code (un quiz de l'API n'en a pas)
+            val créé = withContext(filArrièrePlan) { modèle.obtenirQuizCréé(quizId) }
+            if (créé != null && créé.estPublié && créé.code.isNotBlank()) {
+                vue?.afficherCodeQuiz(créé.code, créé.accès == AccèsQuiz.TOUT_LE_MONDE)
+            }
 
             val meilleurScore = withContext(filArrièrePlan) { modèle.obtenirMeilleursScores() }[quizId]
             vue?.afficherMeilleurScore(meilleurScore)
