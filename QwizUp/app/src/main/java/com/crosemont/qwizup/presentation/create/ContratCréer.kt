@@ -92,6 +92,7 @@ interface ContratCréer {
         fun surBonneReponseCliquee(index: Int, numeroReponse: Int)
         fun surReponseAttendueModifiee(index: Int, texte: String)
         fun surPublicationCochee(cochee: Boolean)
+        fun surÉtapePublierAffichée()   // l'étape 4 demande si le quiz peut être publié, sans le changer
         fun surEnregistrerClique()
         fun surSuppressionConfirmee(index: Int)
         fun surFermerClique()

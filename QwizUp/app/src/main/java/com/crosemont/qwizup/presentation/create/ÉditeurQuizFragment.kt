@@ -311,8 +311,9 @@ class ÉditeurQuizFragment : Fragment(R.layout.fragment_editeur_quiz), IVueÉdit
         rangéeÉtapes.isVisible = étape < NB_ÉTAPES
         zonePublier.isVisible = étape == NB_ÉTAPES
         if (étape == NB_ÉTAPES) {
-            // On demande au présentateur si le quiz peut être publié : il répond avec afficherBoutonEnregistrer
-            presentateur.surPublicationCochee(true)
+            // On demande au présentateur si le quiz peut être publié : il répond avec afficherBoutonEnregistrer.
+            // (Sans cocher « publier » : regarder l'étape 4 ne doit pas changer le quiz.)
+            presentateur.surÉtapePublierAffichée()
             remplirRésumé()
         }
 
