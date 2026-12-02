@@ -13,7 +13,9 @@ private const val PREMIER_ID_SANS_QUESTIONS = 1000
 
 class ModèleQuiz(
     private val service: ObtenirQuiz = ObtenirQuiz(),
-    private val hasard: Random = Random.Default
+    private val hasard: Random = Random.Default,
+    private val lireQuizCréés: () -> List<QuizCréer> = { SourceQuizCréésBidon.lireMaintenant() }
+
 ) {
 
     // Discover
@@ -77,7 +79,7 @@ class ModèleQuiz(
         recherche: String
     ): List<CarteDiscover> {
         val texte = simplifier(recherche.trim())
-        return quizDiscover.filter { quiz ->
+        return (quizCréésPublics() + quizDiscover).filter { quiz ->
             val bonneCategorie = catégorie == null || quiz.catégorie == catégorie
             val contientTexte = texte.isEmpty() ||
                     simplifier(quiz.titre).contains(texte) ||
@@ -87,13 +89,35 @@ class ModèleQuiz(
     }
 
     /**
+     * Les quiz créés qui sont publiés et visibles par tout le monde.
+     * Un quiz privé (avec code) ou un brouillon n'est pas dans Découvrir.
+     * Si l'API a déjà un quiz avec le même numéro, on ne le met pas deux fois.
+     */
+    private fun quizCréésPublics(): List<CarteDiscover> {
+        val idsDéjàLà = quizDiscover.map { it.id }.toSet()
+        return lireQuizCréés()
+            .filter { it.estPublié && it.accès == ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE }
+            .filter { it.id !in idsDéjàLà }
+            .map { quiz ->
+                CarteDiscover(
+                    id = quiz.id,
+                    catégorie = quiz.catégorie,
+                    titre = quiz.titre,
+                    description = quiz.description,
+                    nbQuestions = quiz.questions.size,
+                    dureeMinutes = (quiz.questions.size / 2).coerceAtLeast(1)
+                )
+            }
+    }
+
+    /**
      * Les entités n'ont plus d'identifiant : la présentation numérote ses cartes elle-même.
      * Si un quiz de l'écran Créer a le même titre, la carte prend son numéro.
      * Sinon, elle reçoit un numéro à partir de 1000 (les quiz de l'API).
      */
     private fun idPourLaCarte(titre: String, position: Int): Int {
         val cléTitre = cléDeTitre(titre)
-        return SourceQuizCréésBidon.lireMaintenant().find { cléDeTitre(it.titre) == cléTitre }?.id
+        return lireQuizCréés().find { cléDeTitre(it.titre) == cléTitre }?.id
             ?: (PREMIER_ID_SANS_QUESTIONS + position)
     }
 
@@ -163,7 +187,7 @@ class ModèleQuiz(
      * Pont temporaire : l'écran de jeu les lit encore ici, en attendant de passer lui aussi par le service.
      */
     fun obtenirQuizCréer(quizId: Int): QuizCréer? =
-        SourceQuizCréésBidon.lireMaintenant().find { it.id == quizId }
+        lireQuizCréés().find { it.id == quizId }
 
     // Library
     data class CarteLibrary(
@@ -182,7 +206,7 @@ class ModèleQuiz(
      * Pont temporaire (comme pour l'écran de jeu) en attendant que la Librairie passe par un service.
      */
     fun obternirCrees(): List<CarteLibrary> =
-        SourceQuizCréésBidon.lireMaintenant().map { quiz ->
+        lireQuizCréés().map { quiz ->
             val nb = quiz.questions.size
             val questions = if (nb == 1) "1 question" else "$nb questions"
             val accès = if (quiz.accès == ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE) "Public" else "Privé"
@@ -274,7 +298,7 @@ class ModèleQuiz(
     // Accueil : le code de 5 caractères que le quiz reçoit à sa publication (voir ServiceCréation)
     /** Retourne l'id du quiz publié qui a ce code (majuscules ou minuscules), ou null s'il n'existe pas. */
     fun trouverQuizParCode(code: String): Int? =
-        SourceQuizCréésBidon.lireMaintenant()
+        lireQuizCréés()
             .find { it.estPublié && it.code.equals(code.trim(), ignoreCase = true) }
             ?.id
 }
