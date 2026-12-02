@@ -134,6 +134,23 @@
                         android:textColor="@color/encre"
                         android:textSize="13sp"
                         tools:text="3 min" />
+
+                    <TextView
+                        android:id="@+id/text_difficulte"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_etiquette"
+                        android:fontFamily="@font/figtree_bold"
+                        android:paddingStart="10dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="6dp"
+                        android:textColor="@color/encre"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="Difficile"
+                        tools:visibility="visible" />
                 </LinearLayout>
 
                 <TextView
@@ -167,7 +184,8 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_star_filled" />
+                        android:src="@drawable/ic_trophee"
+                        app:tint="@color/soleil_texte"/>
 
                     <TextView
                         android:id="@+id/text_meilleur_score"
@@ -202,9 +220,9 @@
         android:textSize="16sp"
         app:backgroundTint="@color/primaire"
         app:cornerRadius="16dp"
-        app:icon="@drawable/ic_play"
+        app:icon="@drawable/ic_fleche_droite"
         app:iconGravity="textEnd"
-        app:iconSize="16dp"
+        app:iconSize="20dp"
         app:iconTint="@color/white" />
 
 </LinearLayout>

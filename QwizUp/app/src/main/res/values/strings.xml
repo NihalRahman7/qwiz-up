@@ -73,6 +73,9 @@
     <string name="detail_meilleur_score">Ton meilleur score : %1$d / %2$d</string>
     <string name="detail_jouer">Jouer</string>
     <string name="detail_erreur">Impossible d\'ouvrir ce quiz.</string>
+    <string name="detail_difficulte_facile">Facile</string>
+    <string name="detail_difficulte_moyen">Moyen</string>
+    <string name="detail_difficulte_difficile">Difficile</string>
 
     <!--  Les String de la Navigation de la page Créer   -->
     <string name="creer_nouveau_quiz">Nouveau quiz</string>
