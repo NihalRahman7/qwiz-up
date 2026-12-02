@@ -27,6 +27,7 @@ class ModèleQuiz(
         val nbQuestions: Int,
         val dureeMinutes: Int,
         val estFavori: Boolean = false,
+        val difficulté: ContratVuePrésentateur.Difficulté? = null,
     )
 
     /**

@@ -128,4 +128,28 @@ class ModèleQuizTest {
 
         assertEquals(listOf("Docker"), titres)
     }
+
+    // ----- La difficulté des quiz de l'API -----
+
+    @Test
+    fun `Étant donné des quiz de l'API EASY, MEDIUM, HARD et EXTREME lorsqu'on les charge, on obtient Facile, Moyen, Difficile et Difficile`() {
+        val modèle = modèleChargé(
+            Quiz("Facile", "Linux", 1, difficulté = "EASY"),
+            Quiz("Moyen", "Linux", 1, difficulté = "MEDIUM"),
+            Quiz("Difficile", "Linux", 1, difficulté = "HARD"),
+            Quiz("Extrême", "Linux", 1, difficulté = "EXTREME")
+        )
+
+        assertEquals(
+            listOf(Difficulté.FACILE, Difficulté.MOYEN, Difficulté.DIFFICILE, Difficulté.DIFFICILE),
+            modèle.obtenirQuizDiscover(null, "").map { it.difficulté }
+        )
+    }
+
+    @Test
+    fun `Étant donné un quiz de l'API sans difficulté lorsqu'on le charge, on obtient aucune difficulté`() {
+        val modèle = modèleChargé(Quiz("Sans difficulté", "Linux", 1))
+
+        assertNull(modèle.obtenirQuizDiscover(null, "").single().difficulté)
+    }
 }
