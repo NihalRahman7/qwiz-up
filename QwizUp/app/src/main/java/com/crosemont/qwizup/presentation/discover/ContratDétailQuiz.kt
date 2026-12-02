@@ -1,6 +1,7 @@
 package com.crosemont.qwizup.presentation.discover
 
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Difficulté
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Présentateur
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Vue
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir.MeilleurScore
@@ -11,6 +12,8 @@ interface ContratDétailQuiz {
     interface IVueDétailQuiz : Vue {
         fun afficherQuiz(catégorie: CatégorieQuiz, titre: String, description: String, nbQuestions: Int, duréeMinutes: Int)
 
+        // La puce Facile / Moyen / Difficile (null : on ne la connaît pas, la puce est cachée)
+        fun afficherDifficulté(difficulté: Difficulté?)
         // Étoile pleine ou vide
         fun afficherFavori(estFavori: Boolean)
 

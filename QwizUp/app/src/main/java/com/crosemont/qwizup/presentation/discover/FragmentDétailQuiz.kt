@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.crosemont.qwizup.R
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
+import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Difficulté
 import com.crosemont.qwizup.presentation.discover.ContratDécouvrir.MeilleurScore
 import com.crosemont.qwizup.presentation.discover.ContratDétailQuiz.IPrésentateurDétailQuiz
 import com.crosemont.qwizup.presentation.discover.ContratDétailQuiz.IVueDétailQuiz
@@ -80,6 +81,9 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
         texteDurée.text = getString(R.string.detail_duree, duréeMinutes)
         texteDescription.text = description
         texteDescription.isVisible = description.isNotBlank()
+    }
+
+    override fun afficherDifficulté(difficulté: Difficulté?) {
     }
 
     override fun afficherFavori(estFavori: Boolean) {
