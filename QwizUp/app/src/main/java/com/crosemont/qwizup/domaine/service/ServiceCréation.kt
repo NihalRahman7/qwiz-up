@@ -9,10 +9,7 @@ import kotlinx.coroutines.CancellationException
  * Gère les quiz créés par l'utilisateur : les lister, en ouvrir un et les enregistrer.
  * La source de données est fournie de l'extérieur, par son interface.
  */
-class ServiceCréation(private val source: SourceQuizCréés,
-    // Fabrique un code au hasard (remplacé dans les tests pour choisir les codes)
-                      private val générerCode: () -> String = { codeAuHasard() }
-) {
+class ServiceCréation(private val source: SourceQuizCréés) {
 
     suspend fun obtenirBrouillons(): List<QuizCréer> = lire().filter { !it.estPublié }
 
@@ -32,16 +29,11 @@ class ServiceCréation(private val source: SourceQuizCréés,
         val estNouveau = quiz.id == 0
         if (!estNouveau && tous.none { it.id == quiz.id }) throw ServiceException("Le quiz ${quiz.id} n'existe pas")
 
-        // L'éditeur ne connaît pas le code : on reprend celui déjà enregistré
-        val ancienCode = quiz.code.ifBlank { tous.find { it.id == quiz.id }?.code.orEmpty() }
-
         val àEnregistrer = quiz.copy(
             id = if (estNouveau) (tous.maxOfOrNull { it.id } ?: 0) + 1 else quiz.id,
             titre = quiz.titre.trim(),
             // Le nom de catégorie sert seulement avec « Autre »
-            categoriePerso = if (quiz.catégorie == CatégorieQuiz.AUTRE) quiz.categoriePerso.trim() else "",
-            // Un quiz publié reçoit un code (gardé ensuite). Un brouillon garde le sien s'il en avait un.
-            code = if (quiz.estPublié && ancienCode.isBlank()) nouveauCode(tous) else ancienCode
+            categoriePerso = if (quiz.catégorie == CatégorieQuiz.AUTRE) quiz.categoriePerso.trim() else ""
         )
         val nouvelleListe =
             if (estNouveau) tous + àEnregistrer
@@ -65,16 +57,6 @@ class ServiceCréation(private val source: SourceQuizCréés,
         if (incomplète != -1) throw ServiceException("La question ${incomplète + 1} n'est pas complète")
     }
 
-    /** Un code au hasard qu'aucun autre quiz n'utilise. */
-    private fun nouveauCode(tous: List<QuizCréer>): String {
-        val pris = tous.map { it.code }.toSet()
-        repeat(100) {
-            val code = générerCode()
-            if (code !in pris) return code
-        }
-        throw ServiceException("Impossible de trouver un code libre")
-    }
-
     private suspend fun lire(): List<QuizCréer> =
         try {
             source.lireQuiz()
@@ -92,14 +74,5 @@ class ServiceCréation(private val source: SourceQuizCréés,
         } catch (e: Exception) {
             throw ServiceException("Impossible d'enregistrer le quiz", e)
         }
-    }
-
-    companion object {
-        const val LONGUEUR_CODE = 5
-
-        // Lettres et chiffres, sans I, O, 0 et 1 (faciles à confondre)
-        private const val CARACTÈRES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-
-        fun codeAuHasard(): String = (1..LONGUEUR_CODE).map { CARACTÈRES.random() }.joinToString("")
     }
 }

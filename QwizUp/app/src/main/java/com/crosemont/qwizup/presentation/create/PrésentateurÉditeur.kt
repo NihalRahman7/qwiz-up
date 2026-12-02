@@ -186,13 +186,8 @@ class PrésentateurÉditeur(
                 val id = withContext(filArrièrePlan) { modèle.sauvegarderQuiz(aSauvegarder) }
                 quiz = aSauvegarder.copy(id = id)
                 quizInitial = quiz
-                if (quiz.estPublié) {
-                    // Le service donne un code au quiz quand il le publie : on redemande le quiz pour l'avoir
-                    val code = withContext(filArrièrePlan) { modèle.obtenirQuiz(id).code }
-                    vue?.confirmerPublication(quiz.titre, code)
-                } else {
-                    vue?.confirmerSauvegarde()
-                }
+                if (quiz.estPublié) vue?.confirmerPublication(quiz.titre)
+                else vue?.confirmerSauvegarde()
             } finally {
                 enregistrementEnCours = false
             }

@@ -58,7 +58,7 @@ interface ContratCréer {
         fun afficherErreurQuestion(numero: Int)
         fun effacerErreurs()
         fun confirmerSauvegarde()
-        fun confirmerPublication(titre: String, code: String)   // le code de 5 caractères reçu à la publication
+        fun confirmerPublication(titre: String)
         fun demanderConfirmationSuppression(index: Int)
         fun afficherPublication(estPublié: Boolean)   // coche ou décoche la case « Publier »
         /**

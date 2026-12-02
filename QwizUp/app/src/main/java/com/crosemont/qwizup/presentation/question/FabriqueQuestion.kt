@@ -2,7 +2,6 @@ package com.crosemont.qwizup.presentation.question
 
 import com.crosemont.qwizup.domaine.service.ServiceStatistiques
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultatsLocale
-import com.crosemont.qwizup.presentation.CatalogueCommun
 import java.io.File
 
 /**
@@ -14,7 +13,7 @@ object FabriqueQuestion {
     fun créerPresentateur(dossierDeLApp: File): ContratQuestion.IPrésentateurQuestion {
         val source = SourceRésultatsLocale(File(dossierDeLApp, SourceRésultatsLocale.NOM_FICHIER))
         val service = ServiceStatistiques(source)
-        val modèle = ModèleQuestion(service, CatalogueCommun.modèleQuiz)
+        val modèle = ModèleQuestion(service)
         return PrésentateurQuestion(modèle)
     }
 }

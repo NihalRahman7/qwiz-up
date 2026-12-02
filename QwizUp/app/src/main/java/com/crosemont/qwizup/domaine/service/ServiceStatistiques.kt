@@ -3,18 +3,16 @@ package com.crosemont.qwizup.domaine.service
 import com.crosemont.qwizup.domaine.entites.RésultatPartie
 import com.crosemont.qwizup.domaine.entites.Statistiques
 import com.crosemont.qwizup.accèsAuxDonnées.SourceRésultats
-import java.time.Instant
-import java.time.ZoneId
+import java.time.LocalDate
 
 /**
  * Calcule les statistiques du joueur et enregistre ses parties.
  * La source est fournie de l'extérieur, par son interface.
- * Le moment du présent aussi, pour pouvoir la fixer dans les tests.
+ * La date du jour aussi, pour pouvoir la fixer dans les tests.
  */
 class ServiceStatistiques(
     private val source: SourceRésultats,
-    private val fuseau: ZoneId = ZoneId.systemDefault(),
-    private val maintenant: () -> Long = { System.currentTimeMillis() / 1000 }
+    private val aujourdhui: () -> LocalDate = { LocalDate.now() }
 ) {
 
     fun obtenirStatistiques(): Statistiques {
@@ -34,7 +32,7 @@ class ServiceStatistiques(
         lireRésultats()
             .reversed()                          // la dernière partie ajoutée en premier
             .filter { it.score == it.total }     // toutes les bonnes réponses
-            .sortedByDescending { it.dateSecondes }      // le jour le plus récent en premier
+            .sortedByDescending { it.date }      // le jour le plus récent en premier
             .map { it.quizId }
             .distinct()                          // un quiz réussi deux fois compte une fois
 
@@ -44,7 +42,7 @@ class ServiceStatistiques(
         if (score !in 0..total) throw ServiceException("Le score doit être entre 0 et $total")
 
         try {
-            source.ajouterRésultat(RésultatPartie(quizId, score, total, maintenant()))
+            source.ajouterRésultat(RésultatPartie(quizId, score, total, aujourdhui()))
         } catch (e: Exception) {
             throw ServiceException("Impossible de sauvegarder le résultat")
         }
@@ -65,16 +63,16 @@ class ServiceStatistiques(
 
     // Compte les jours consécutifs joués, en reculant à partir d'aujourd'hui
     private fun calculerSérie(résultats: List<RésultatPartie>): Int {
-        val joursJoués = résultats.map { jourLocal(it.dateSecondes) }.toSet()
+        val joursJoues = résultats.map { it.date }.toSet()
 
-        var jour = jourLocal(maintenant())
+        var jour = aujourdhui()
         // Pas encore joué aujourd'hui : la série d'hier compte encore
-        if (jour !in joursJoués) jour--
+        if (jour !in joursJoues) jour = jour.minusDays(1)
 
         var série = 0
-        while (jour in joursJoués) {
+        while (jour in joursJoues) {
             série++
-            jour--
+            jour = jour.minusDays(1)
         }
         return série
     }
@@ -85,8 +83,4 @@ class ServiceStatistiques(
         if (totalQuestions == 0) return 0
         return resultats.sumOf { it.score } * 100 / totalQuestions
     }
-
-    // Le numéro du jour, dans le fuseau du joueur, d'un moment donné en secondes UTC.
-    private fun jourLocal(secondes: Long): Long =
-        Instant.ofEpochSecond(secondes).atZone(fuseau).toLocalDate().toEpochDay()
 }

@@ -1,22 +1,12 @@
 package com.crosemont.qwizup.presentation
 
+import com.crosemont.qwizup.accèsAuxDonnées.QuizÀJouerBidon
 import com.crosemont.qwizup.accèsAuxDonnées.SourceQuizCréésBidon
-import com.crosemont.qwizup.domaine.entites.Question
-import com.crosemont.qwizup.domaine.entites.Quiz
-import com.crosemont.qwizup.domaine.entites.TypeDeQuestion
-import com.crosemont.qwizup.domaine.service.ObtenirQuiz
+import com.crosemont.qwizup.domaine.service.ServiceQuiz
 import com.crosemont.qwizup.presentation.library.ContratLibrairie
 import java.text.Normalizer
-import kotlin.random.Random
 
-private const val PREMIER_ID_SANS_QUESTIONS = 1000
-
-class ModèleQuiz(
-    private val service: ObtenirQuiz = ObtenirQuiz(),
-    private val hasard: Random = Random.Default,
-    private val lireQuizCréés: () -> List<QuizCréer> = { SourceQuizCréésBidon.lireMaintenant() }
-
-) {
+class ModèleQuiz(private val service: ServiceQuiz = ServiceQuiz()) {
 
     // Discover
     data class CarteDiscover(
@@ -27,47 +17,36 @@ class ModèleQuiz(
         val nbQuestions: Int,
         val dureeMinutes: Int,
         val estFavori: Boolean = false,
+        val quizIdApi: String = ""
     )
 
     /**
-     * Liste remplie par le cas d'utilisation ObtenirQuiz
+     * Favoris de Découvrir (par identifiant de l'API)
+     */
+    private val favorisDiscover = mutableSetOf("bidon-1")
+
+    /**
+     * Liste remplie par le service
      */
     @Volatile
     private var quizDiscover: List<CarteDiscover> = emptyList()
 
-
-    @Volatile
-    private var quizParCarte: Map<Int, Quiz> = emptyMap()
-
-    /** Vrai une fois que les quiz ont été chargés au moins une fois. */
-    @Volatile
-    private var catalogueChargé = false
-
-    @Synchronized
-    fun chargerSiNécessaire(){
-        if (!catalogueChargé) chargerQuizDiscover()
-    }
-
     /**
-     * Va chercher les quiz. L'appel est bloquant : c'est le présentateur qui le lance
-     * sur un fil d'arrière-plan.
+     * Va chercher les quiz via la couche service (À appeler depuis une coroutine)
      */
-    fun chargerQuizDiscover() {
-        val chargés = service.exécuter(limite = 50).mapIndexed { position, quiz ->
-            idPourLaCarte(quiz.titre, position) to quiz
-        }
-        quizParCarte = chargés.toMap()
-        quizDiscover = chargés.map { (id, quiz) ->
+    suspend fun chargerQuizDiscover() {
+        quizDiscover = service.obtenirQuiz().map { quiz ->
             CarteDiscover(
-                id = id,
+                id = quiz.id,
                 catégorie = versCatégorie(quiz.catégorie),
                 titre = quiz.titre,
                 description = quiz.description,
                 nbQuestions = quiz.nbQuestions,
-                dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1)
+                dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1),
+                estFavori = quiz.quizIdApi in favorisDiscover,
+                quizIdApi = quiz.quizIdApi
             )
         }
-        catalogueChargé = true
     }
 
     /**
@@ -79,7 +58,7 @@ class ModèleQuiz(
         recherche: String
     ): List<CarteDiscover> {
         val texte = simplifier(recherche.trim())
-        return (quizCréésPublics() + quizDiscover).filter { quiz ->
+        return quizDiscover.filter { quiz ->
             val bonneCategorie = catégorie == null || quiz.catégorie == catégorie
             val contientTexte = texte.isEmpty() ||
                     simplifier(quiz.titre).contains(texte) ||
@@ -88,51 +67,13 @@ class ModèleQuiz(
         }
     }
 
-    /**
-     * Les quiz créés qui sont publiés et visibles par tout le monde.
-     * Un quiz privé (avec code) ou un brouillon n'est pas dans Découvrir.
-     * Si l'API a déjà un quiz avec le même numéro, on ne le met pas deux fois.
-     */
-    private fun quizCréésPublics(): List<CarteDiscover> {
-        val idsDéjàLà = quizDiscover.map { it.id }.toSet()
-        return lireQuizCréés()
-            .filter { it.estPublié && it.accès == ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE }
-            .filter { it.id !in idsDéjàLà }
-            .map { quiz ->
-                CarteDiscover(
-                    id = quiz.id,
-                    catégorie = quiz.catégorie,
-                    titre = quiz.titre,
-                    description = quiz.description,
-                    nbQuestions = quiz.questions.size,
-                    dureeMinutes = (quiz.questions.size / 2).coerceAtLeast(1)
-                )
-            }
-    }
-
-    /**
-     * Les entités n'ont plus d'identifiant : la présentation numérote ses cartes elle-même.
-     * Si un quiz de l'écran Créer a le même titre, la carte prend son numéro.
-     * Sinon, elle reçoit un numéro à partir de 1000 (les quiz de l'API).
-     */
-    private fun idPourLaCarte(titre: String, position: Int): Int {
-        val cléTitre = cléDeTitre(titre)
-        return lireQuizCréés().find { cléDeTitre(it.titre) == cléTitre }?.id
-            ?: (PREMIER_ID_SANS_QUESTIONS + position)
-    }
-
-    /**
-     * Compare les titres sans tenir compte des majuscules, des accents ni du type d'apostrophe.
-     * */
-    private fun cléDeTitre(titre: String): String = simplifier(titre.replace('’', '\''))
-
     private fun versCatégorie(texte: String): ContratVuePrésentateur.CatégorieQuiz =
         when (simplifier(texte)) {
             "sciences", "science" -> ContratVuePrésentateur.CatégorieQuiz.SCIENCES
             "histoire" -> ContratVuePrésentateur.CatégorieQuiz.HISTOIRE
             "langues" -> ContratVuePrésentateur.CatégorieQuiz.LANGUES
             "geographie" -> ContratVuePrésentateur.CatégorieQuiz.GÉOGRAPHIE
-            "informatique", "linux", "devops", "code", "docker", "sql" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
+            "informatique" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
             else -> ContratVuePrésentateur.CatégorieQuiz.AUTRE
         }
 
@@ -161,7 +102,7 @@ class ModèleQuiz(
         fun estComplete(): Boolean = texte.isNotBlank() && when (type) {
             // Au moins une bonne réponse cochée, et chaque réponse cochée doit être remplie
             ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE -> bonnesRéponses.isNotEmpty() &&
-                    bonnesRéponses.all { réponses.getOrElse(it) { "" }.isNotBlank() }
+                bonnesRéponses.all { réponses.getOrElse(it) { "" }.isNotBlank() }
             ContratVuePrésentateur.TypeQuestion.VRAI_FAUX -> true
             ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE -> réponseAttendue.isNotBlank()
         }
@@ -176,8 +117,7 @@ class ModèleQuiz(
         val accès: ContratVuePrésentateur.AccèsQuiz,
         val questions: List<QuestionCréer>,
         val estPublié: Boolean,
-        val categoriePerso: String = "",    // nom de la catégorie quand catégorie = AUTRE (ex. : Sport)
-        val code: String = ""
+        val categoriePerso: String = ""     // nom de la catégorie quand catégorie = AUTRE (ex. : Sport)
     )
 
     /**
@@ -185,7 +125,7 @@ class ModèleQuiz(
      * Pont temporaire : l'écran de jeu les lit encore ici, en attendant de passer lui aussi par le service.
      */
     fun obtenirQuizCréer(quizId: Int): QuizCréer? =
-        lireQuizCréés().find { it.id == quizId }
+        SourceQuizCréésBidon.lireMaintenant().find { it.id == quizId }
 
     // Library
     data class CarteLibrary(
@@ -193,10 +133,7 @@ class ModèleQuiz(
         val titre: String,
         val sousTitre: String,
         val badge: String?,
-        val typeBadge: ContratLibrairie.TypeBadge,
-        val catégorie: ContratVuePrésentateur.CatégorieQuiz? = null,
-        val code: String? = null,
-        val estCréé: Boolean = false
+        val typeBadge: ContratLibrairie.TypeBadge
     )
 
     /**
@@ -204,20 +141,14 @@ class ModèleQuiz(
      * Pont temporaire (comme pour l'écran de jeu) en attendant que la Librairie passe par un service.
      */
     fun obternirCrees(): List<CarteLibrary> =
-        lireQuizCréés().map { quiz ->
+        SourceQuizCréésBidon.lireMaintenant().map { quiz ->
             val nb = quiz.questions.size
-            val questions = if (nb == 1) "1 question" else "$nb questions"
-            val accès = if (quiz.accès == ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE) "Public" else "Privé"
             CarteLibrary(
                 id = quiz.id,
                 titre = quiz.titre,
-                // Un brouillon n'est encore visible par personne : pas de Public / Privé
-                sousTitre = if (quiz.estPublié) "$questions · $accès" else questions,
-                badge = if (quiz.estPublié) "Publié" else "Brouillon",
-                typeBadge = if (quiz.estPublié) ContratLibrairie.TypeBadge.SCORE else ContratLibrairie.TypeBadge.NOUVEAU,
-                catégorie = quiz.catégorie,
-                code = quiz.code.ifBlank { null },
-                estCréé = true
+                sousTitre = if (nb == 1) "1 question" else "$nb questions",
+                badge = null,
+                typeBadge = ContratLibrairie.TypeBadge.NOUVEAU   // pas affiché quand badge = null
             )
         }
 
@@ -228,7 +159,7 @@ class ModèleQuiz(
      * le choix multiple et le vrai ou faux.
      */
     fun obtenirQuizÀJouer(quizId: Int): QuizCréer? =
-        (obtenirQuizCréer(quizId) ?: QuizÀJouerBidon.quiz.find { it.id == quizId } ?: quizApiÀJouer(quizId))?.let { quiz ->
+        (obtenirQuizCréer(quizId) ?: quizDécouvrirÀJouer[quizId])?.let { quiz ->   // aussi les quiz 4 et 5 de Découvrir
             quiz.copy(
                 questions = quiz.questions.filter {
                     it.type != ContratVuePrésentateur.TypeQuestion.REPONSE_ECRITE
@@ -236,67 +167,54 @@ class ModèleQuiz(
             )
         }
 
-    /** Un quiz chargé par la source (l'API), converti pour l'écran de jeu. Null s'il n'a aucune question jouable. */
-    private fun quizApiÀJouer(quizId: Int): QuizCréer? {
-        if (quizId >= PREMIER_ID_SANS_QUESTIONS) chargerSiNécessaire()
 
-        val quiz = quizParCarte[quizId] ?: return null
-        val questions = quiz.questions.mapNotNull { versQuestionÀJouer(it) }
-        if (questions.isEmpty()) return null
-        return QuizCréer(
-            id = quizId,
-            titre = quiz.titre,
-            description = quiz.description,
-            catégorie = versCatégorie(quiz.catégorie),
-            difficulté = ContratVuePrésentateur.Difficulté.MOYEN,
-            accès = ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
-            questions = questions,
+    // Questions des quiz de Découvrir qui ne viennent pas de l'écran Créer (4 et 5)
+    private fun choixDécouvrir(texte: String, réponses: List<String>, vararg bonnes: Int) =
+        QuestionCréer(texte, ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE, réponses, bonnes.toSet())
+
+    private fun vraiFauxDécouvrir(texte: String, vrai: Boolean) =
+        QuestionCréer(texte, ContratVuePrésentateur.TypeQuestion.VRAI_FAUX, bonnesRéponses = setOf(if (vrai) 0 else 1))
+
+    private val quizDécouvrirÀJouer: Map<Int, QuizCréer> = mapOf(
+        4 to QuizCréer(
+            4, "La Révolution tranquille", "Les grands changements du Québec des années 1960.",
+            ContratVuePrésentateur.CatégorieQuiz.HISTOIRE, ContratVuePrésentateur.Difficulté.MOYEN,
+            ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
+            listOf(
+                choixDécouvrir("En quelle décennie la Révolution tranquille a-t-elle commencé?",
+                    listOf("1940", "1950", "1960", "1970"), 2),
+                choixDécouvrir("Quel premier ministre est élu en 1960, au début de la Révolution tranquille?",
+                    listOf("Maurice Duplessis", "Jean Lesage", "René Lévesque", "Robert Bourassa"), 1),
+                choixDécouvrir("Quel slogan a marqué l'élection de 1962?",
+                    listOf("Maîtres chez nous", "Je me souviens", "Égalité ou indépendance", "Vive le Québec libre"), 0),
+                vraiFauxDécouvrir("Le ministère de l'Éducation du Québec a été créé en 1964.", vrai = true),
+                vraiFauxDécouvrir("Hydro-Québec a été fondée pendant la Révolution tranquille.", vrai = false)
+            ),
+            estPublié = true
+        ),
+        5 to QuizCréer(
+            5, "Verbes irréguliers anglais", "Be, go, take… retrouve le passé des verbes les plus utilisés.",
+            ContratVuePrésentateur.CatégorieQuiz.LANGUES, ContratVuePrésentateur.Difficulté.FACILE,
+            ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
+            listOf(
+                choixDécouvrir("Quel est le passé simple de « go »?", listOf("goed", "went", "gone", "going"), 1),
+                choixDécouvrir("Quel est le participe passé de « take »?", listOf("took", "taked", "taken", "takes"), 2),
+                choixDécouvrir("Quel est le passé simple de « buy »?", listOf("buyed", "bought", "brought", "buys"), 1),
+                choixDécouvrir("Lesquels sont des verbes irréguliers?", listOf("eat", "play", "write", "walk"), 0, 2),
+                vraiFauxDécouvrir("Le passé simple de « cut » est « cut ».", vrai = true)
+            ),
             estPublié = true
         )
-    }
+    )
 
-    /** Convertit une question du domaine pour le jeu. Null si le jeu ne peut pas l'afficher. */
-    private fun versQuestionÀJouer(question: Question): QuestionCréer? {
-        return when (question.type) {
-            // Le jeu a 4 boutons : de 2 à 4 réponses, avec au moins une bonne
-            TypeDeQuestion.CHOIX_MULTIPLE -> {
-                if (question.réponses.size !in 2..4 || question.réponses.none { it.estBonne }) return null
+    // Rejoindre (code à 6 chiffres donné par l'enseignant·e)
+    // Données codées en dur : chaque code ouvre un quiz (même numérotation que Créer)
+    private val codesQuiz = mapOf(
+        "111111" to 1,   // Le système solaire
+        "222222" to 2,   // Bases de Kotlin
+        "333333" to 3    // Capitales d'Europe
+    )
 
-                // Mélange les réponses
-                val mélangées = question.réponses.shuffled(hasard)
-                QuestionCréer(
-                    question.énoncé,
-                    ContratVuePrésentateur.TypeQuestion.CHOIX_MULTIPLE,
-                    mélangées.map { it.texte },
-                    mélangées.indices.filter { mélangées[it].estBonne }.toSet()
-                )
-            }
-
-
-            // Le jeu attend {0} = vrai, {1} = faux
-            TypeDeQuestion.VRAI_FAUX -> {
-                val bonneRéponse = question.réponses.firstOrNull { it.estBonne }?.texte ?: return null
-                val indice = when (simplifier(bonneRéponse)) {
-                    "true", "vrai" -> 0
-                    "false", "faux" -> 1
-                    else -> return null
-                }
-                QuestionCréer(
-                    question.énoncé,
-                    ContratVuePrésentateur.TypeQuestion.VRAI_FAUX,
-                    bonnesRéponses = setOf(indice)
-                )
-            }
-
-            // Le jeu ne gère pas encore les réponses écrites
-            TypeDeQuestion.RÉPONSE_ÉCRITE -> null
-        }
-    }
-
-    // Accueil : le code de 5 caractères que le quiz reçoit à sa publication (voir ServiceCréation)
-    /** Retourne l'id du quiz publié qui a ce code (majuscules ou minuscules), ou null s'il n'existe pas. */
-    fun trouverQuizParCode(code: String): Int? =
-        lireQuizCréés()
-            .find { it.estPublié && it.code.equals(code.trim(), ignoreCase = true) }
-            ?.id
+    /** Retourne l'id du quiz qui correspond au code, ou null si le code n'existe pas. */
+    fun trouverQuizParCode(code: String): Int? = codesQuiz[code.trim()]
 }

@@ -44,10 +44,6 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
     private lateinit var texteRésultatTitre: TextView
     private lateinit var texteRésultatDetail: TextView
 
-    private lateinit var texteRéussiteRésultat: TextView
-
-    private lateinit var texteErreursRésultat: TextView
-
     // Les textes des réponses affichées, pour écrire la bonne réponse dans le message
     private var réponsesAffichées: List<String> = emptyList()
 
@@ -76,8 +72,6 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
         texteScore = view.findViewById(R.id.text_score)
         texteRésultatTitre = view.findViewById(R.id.text_resultat_titre)
         texteRésultatDetail = view.findViewById(R.id.text_resultat_detail)
-        texteRéussiteRésultat = view.findViewById(R.id.text_reussite_resultat)
-        texteErreursRésultat = view.findViewById(R.id.text_erreurs_resultat)
 
         // Chaque clic est transmis au présentateur
         view.findViewById<MaterialButton>(R.id.button_quitter)
@@ -117,8 +111,7 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
     /** Affiche le message sous les réponses, avec ses couleurs. */
     private fun afficherMessage(message: String, @ColorRes fond: Int, @ColorRes texte: Int) {
         texteRétroaction.text = message
-        texteRétroaction.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), fond))
+        texteRétroaction.setBackgroundColor(ContextCompat.getColor(requireContext(), fond))
         texteRétroaction.setTextColor(ContextCompat.getColor(requireContext(), texte))
         texteRétroaction.isVisible = true
     }
@@ -161,7 +154,7 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
                 bouton.isClickable = true
                 bouton.text =
                     getString(R.string.question_reponse, lettres[indice], réponsesAffichées[indice])
-                colorer(bouton, R.color.white, R.color.bordure)
+                colorer(bouton, R.color.surface, R.color.border)
             } else {
                 bouton.isVisible = false
             }
@@ -180,10 +173,10 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
     }
 
     override fun afficherSélection(indices: Set<Int>) {
-        // Réponses cochées en violet (pas en vert, pour ne pas donner la réponse)
+        // Réponses cochées en bleu (pas en vert, pour ne pas donner la réponse)
         réponsesAffichées.indices.forEach { i ->
-            if (i in indices) colorer(boutonsRéponses[i], R.color.primaire_clair, R.color.primaire)
-            else colorer(boutonsRéponses[i], R.color.white, R.color.bordure)
+            if (i in indices) colorer(boutonsRéponses[i], R.color.light_blue, R.color.blue_text)
+            else colorer(boutonsRéponses[i], R.color.surface, R.color.border)
         }
     }
 
@@ -197,22 +190,22 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
         bloquerRéponses()
         réponsesAffichées.indices.forEach { i ->
             when (i) {
-                in bonnes -> colorer(boutonsRéponses[i], R.color.menthe_clair, R.color.menthe)
+                in bonnes -> colorer(boutonsRéponses[i], R.color.light_green, R.color.primary_green)
                 in choisies -> colorer(
                     boutonsRéponses[i],
-                    R.color.corail_clair,
-                    R.color.corail
+                    R.color.light_orange,
+                    R.color.accent_orange
                 )
 
-                else -> colorer(boutonsRéponses[i], R.color.white, R.color.bordure)
+                else -> colorer(boutonsRéponses[i], R.color.surface, R.color.border)
             }
         }
 
         if (estBonne) {
             afficherMessage(
                 getString(R.string.question_bonne),
-                R.color.menthe_clair,
-                R.color.menthe_texte
+                R.color.light_green,
+                R.color.primary_green
             )
         } else {
             val message = if (bonnes.size == 1) {
@@ -222,7 +215,7 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
                     R.string.question_mauvaise_plusieurs,
                     bonnes.sorted().joinToString { "« ${réponsesAffichées[it]} »" })
             }
-            afficherMessage(message, R.color.corail_clair, R.color.corail_texte)
+            afficherMessage(message, R.color.light_orange, R.color.red_text)
         }
     }
 
@@ -252,10 +245,6 @@ class FragmentQuestion : Fragment(R.layout.fragment_question), IVueQuestion {
             }
         )
         texteRésultatDetail.text = getString(R.string.resultat_detail, titreQuiz)
-        // Tuiles : pourcentage de réussite et nombre d'erreurs
-        val pourcentage = if (total > 0) score * 100 / total else 0
-        texteRéussiteRésultat.text = getString(R.string.home_correct_value, pourcentage)
-        texteErreursRésultat.text = (total - score).toString()
     }
 
     override fun demanderConfirmationQuitter() {

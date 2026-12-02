@@ -14,60 +14,8 @@
             android:id="@+id/action_accueil_vers_question"
             app:destination="@id/questionFragment" />
         <action
-            android:id="@+id/action_accueil_vers_profil"
-            app:destination="@id/profilFragment" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/bienvenueFragment"
-        android:name="com.crosemont.qwizup.presentation.onboarding.FragmentBienvenue"
-        android:label="fragment_bienvenue"
-        tools:layout="@layout/fragment_bienvenue">
-        <action
-            android:id="@+id/action_bienvenue_vers_accueil"
-            app:destination="@id/homeFragment"
-            app:popUpTo="@id/bienvenueFragment"
-            app:popUpToInclusive="true" />
-        <action
-            android:id="@+id/action_bienvenue_vers_connexion"
-            app:destination="@id/connexionFragment" />
-        <action
-            android:id="@+id/action_bienvenue_vers_inscription"
-            app:destination="@id/inscriptionFragment" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/connexionFragment"
-        android:name="com.crosemont.qwizup.presentation.onboarding.FragmentConnexion"
-        android:label="fragment_connexion"
-        tools:layout="@layout/fragment_connexion">
-        <action
-            android:id="@+id/action_connexion_vers_accueil"
-            app:destination="@id/homeFragment"
-            app:popUpTo="@id/bienvenueFragment"
-            app:popUpToInclusive="true" />
-        <action
-            android:id="@+id/action_connexion_vers_inscription"
-            app:destination="@id/inscriptionFragment"
-            app:popUpTo="@id/connexionFragment"
-            app:popUpToInclusive="true" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/inscriptionFragment"
-        android:name="com.crosemont.qwizup.presentation.onboarding.FragmentInscription"
-        android:label="fragment_inscription"
-        tools:layout="@layout/fragment_inscription">
-        <action
-            android:id="@+id/action_inscription_vers_accueil"
-            app:destination="@id/homeFragment"
-            app:popUpTo="@id/bienvenueFragment"
-            app:popUpToInclusive="true" />
-        <action
-            android:id="@+id/action_inscription_vers_connexion"
-            app:destination="@id/connexionFragment"
-            app:popUpTo="@id/inscriptionFragment"
-            app:popUpToInclusive="true" />
+            android:id="@+id/action_accueil_vers_rejoindre"
+            app:destination="@id/rejoindreFragment" />
     </fragment>
 
     <fragment
@@ -89,34 +37,6 @@
             android:name="quizId"
             android:defaultValue="-1"
             app:argType="integer" />
-        <action
-            android:id="@+id/action_editeur_vers_publie"
-            app:destination="@id/quizPublieFragment"
-            app:popUpTo="@id/editeurQuizFragment"
-            app:popUpToInclusive="true" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/quizPublieFragment"
-        android:name="com.crosemont.qwizup.presentation.create.FragmentQuizPublié"
-        android:label="fragment_quiz_publie"
-        tools:layout="@layout/fragment_quiz_publie">
-        <argument
-            android:name="titre"
-            android:defaultValue=""
-            app:argType="string" />
-        <argument
-            android:name="code"
-            android:defaultValue=""
-            app:argType="string" />
-        <action
-            android:id="@+id/action_publie_vers_accueil"
-            app:destination="@id/homeFragment"
-            app:popUpTo="@id/homeFragment" />
-        <action
-            android:id="@+id/action_publie_vers_librairie"
-            app:destination="@id/libraryFragment"
-            app:popUpTo="@id/homeFragment" />
     </fragment>
 
     <fragment
@@ -127,23 +47,13 @@
         <action
             android:id="@+id/action_decouvrir_vers_question"
             app:destination="@id/questionFragment" />
-        <action
-            android:id="@+id/action_decouvrir_vers_detail"
-            app:destination="@id/detailQuizFragment" />
     </fragment>
 
     <fragment
         android:id="@+id/libraryFragment"
         android:name="com.crosemont.qwizup.presentation.library.FragmentLibrairie"
         android:label="fragment_library"
-        tools:layout="@layout/fragment_library">
-        <action
-            android:id="@+id/action_librairie_vers_editeur"
-            app:destination="@id/editeurQuizFragment" />
-        <action
-            android:id="@+id/action_librairie_vers_question"
-            app:destination="@id/questionFragment" />
-    </fragment>
+        tools:layout="@layout/fragment_library" />
 
     <fragment
         android:id="@+id/questionFragment"
@@ -157,31 +67,14 @@
     </fragment>
 
     <fragment
-        android:id="@+id/profilFragment"
-        android:name="com.crosemont.qwizup.presentation.profil.FragmentProfil"
-        android:label="fragment_profil"
-        tools:layout="@layout/fragment_profil">
+        android:id="@+id/rejoindreFragment"
+        android:name="com.crosemont.qwizup.presentation.rejoindre.RejoindreFragment"
+        android:label="fragment_rejoindre"
+        tools:layout="@layout/fragment_rejoindre">
         <action
-            android:id="@+id/action_profil_vers_creer"
-            app:destination="@id/createFragment" />
-        <action
-            android:id="@+id/action_profil_vers_bienvenue"
-            app:destination="@id/bienvenueFragment"
-            app:popUpTo="@id/nav_graph"
+            android:id="@+id/action_rejoindre_vers_question"
+            app:destination="@id/questionFragment"
+            app:popUpTo="@id/rejoindreFragment"
             app:popUpToInclusive="true" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/detailQuizFragment"
-        android:name="com.crosemont.qwizup.presentation.discover.FragmentDétailQuiz"
-        android:label="fragment_detail_quiz"
-        tools:layout="@layout/fragment_detail_quiz">
-        <argument
-            android:name="quizId"
-            android:defaultValue="-1"
-            app:argType="integer" />
-        <action
-            android:id="@+id/action_detail_vers_question"
-            app:destination="@id/questionFragment" />
     </fragment>
 </navigation>
