@@ -65,7 +65,8 @@ class ModèleQuiz(
                 titre = quiz.titre,
                 description = quiz.description,
                 nbQuestions = quiz.nbQuestions,
-                dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1)
+                dureeMinutes = (quiz.nbQuestions / 2).coerceAtLeast(1),
+                difficulté = versDifficulté (quiz.difficulté)
             )
         }
         catalogueChargé = true
@@ -106,7 +107,8 @@ class ModèleQuiz(
                     titre = quiz.titre,
                     description = quiz.description,
                     nbQuestions = quiz.questions.size,
-                    dureeMinutes = (quiz.questions.size / 2).coerceAtLeast(1)
+                    dureeMinutes = (quiz.questions.size / 2).coerceAtLeast(1),
+                    difficulté = quiz.difficulté
                 )
             }
     }
@@ -137,6 +139,15 @@ class ModèleQuiz(
             "informatique", "linux", "devops", "code", "docker", "sql",
             "programming", "python", "javascript", "kubernetes", "cloud", "networking", "security" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
             else -> ContratVuePrésentateur.CatégorieQuiz.AUTRE
+        }
+
+    /** EASY → Facile, MEDIUM → Moyen, HARD et EXTREME → Difficile. Vide ou inconnu : null (pas de puce). */
+    private fun versDifficulté(texte: String): ContratVuePrésentateur.Difficulté? =
+        when (texte.trim().uppercase()) {
+            "EASY" -> ContratVuePrésentateur.Difficulté.FACILE
+            "MEDIUM" -> ContratVuePrésentateur.Difficulté.MOYEN
+            "HARD", "EXTREME" -> ContratVuePrésentateur.Difficulté.DIFFICILE
+            else -> null
         }
 
     /** Met le texte en minuscules et enlève les accents (« Révolution » devient « revolution »). */
@@ -251,7 +262,7 @@ class ModèleQuiz(
             titre = quiz.titre,
             description = quiz.description,
             catégorie = versCatégorie(quiz.catégorie),
-            difficulté = ContratVuePrésentateur.Difficulté.MOYEN,
+            difficulté = versDifficulté(quiz.difficulté) ?: ContratVuePrésentateur.Difficulté.MOYEN,
             accès = ContratVuePrésentateur.AccèsQuiz.TOUT_LE_MONDE,
             questions = questions,
             estPublié = true
