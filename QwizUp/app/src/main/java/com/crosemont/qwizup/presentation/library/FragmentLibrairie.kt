@@ -100,6 +100,11 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
             }
 
         présentateur.attacherVue(this)
+
+        // Ouvert par « Voir dans Librairie » après une publication : on montre tout de suite Mes Quiz
+        if (savedInstanceState == null && arguments?.getString(ARG_ONGLET) == ONGLET_MES_QUIZ) {
+            view.findViewById<MaterialButtonToggleGroup>(R.id.tabs).check(R.id.btnCrees)
+        }
     }
 
     override fun onDestroyView() {
@@ -215,5 +220,9 @@ class FragmentLibrairie : Fragment(), ContratLibrairie.IVueLibrary {
 
     companion object {
         private const val NB_CARTES = 3
+
+        // Argument pour ouvrir la Librairie sur un onglet précis (ex. : après une publication)
+        const val ARG_ONGLET = "onglet"
+        const val ONGLET_MES_QUIZ = "mes_quiz"
     }
 }

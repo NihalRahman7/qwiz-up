@@ -104,11 +104,13 @@ class ModèleQuiz(
 
     private fun versCatégorie(texte: String): ContratVuePrésentateur.CatégorieQuiz =
         when (simplifier(texte)) {
-            "sciences", "science" -> ContratVuePrésentateur.CatégorieQuiz.SCIENCES
-            "histoire" -> ContratVuePrésentateur.CatégorieQuiz.HISTOIRE
-            "langues" -> ContratVuePrésentateur.CatégorieQuiz.LANGUES
-            "geographie" -> ContratVuePrésentateur.CatégorieQuiz.GÉOGRAPHIE
-            "informatique", "linux", "devops", "code", "docker", "sql" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
+            // QuizAPI envoie ses catégories en anglais : on reconnaît les deux langues
+            "sciences", "science", "physics", "chemistry", "biology", "math", "mathematics" -> ContratVuePrésentateur.CatégorieQuiz.SCIENCES
+            "histoire", "history" -> ContratVuePrésentateur.CatégorieQuiz.HISTOIRE
+            "langues", "languages", "language" -> ContratVuePrésentateur.CatégorieQuiz.LANGUES
+            "geographie", "geography" -> ContratVuePrésentateur.CatégorieQuiz.GÉOGRAPHIE
+            "informatique", "linux", "devops", "code", "docker", "sql",
+            "programming", "python", "javascript", "kubernetes", "cloud", "networking", "security" -> ContratVuePrésentateur.CatégorieQuiz.INFORMATIQUE
             else -> ContratVuePrésentateur.CatégorieQuiz.AUTRE
         }
 

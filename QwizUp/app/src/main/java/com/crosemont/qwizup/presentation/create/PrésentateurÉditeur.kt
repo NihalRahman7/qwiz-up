@@ -36,6 +36,10 @@ class PrésentateurÉditeur(
     // Le quiz tel qu'il était à l'ouverture : sert à savoir s'il y a des changements non sauvegardés
     private var quizInitial = nouveauQuiz()
 
+    // Les bonnes réponses de chaque question pour chaque type déjà essayé (clé : index de la question et type).
+    // Quand on revient à un type, on retrouve la bonne réponse choisie avant au lieu de la remettre à A.
+    private val bonnesRéponsesParType = mutableMapOf<Pair<Int, TypeQuestion>, Set<Int>>()
+
     override fun attacherVue(vue: ContratCréer.IVueÉditeur) {
         this.vue = vue
         coroutines = CoroutineScope(filPrincipal + Job())
@@ -62,6 +66,7 @@ class PrésentateurÉditeur(
     private fun afficherQuiz(quizAAfficher: QuizCréer) {
         quiz = quizAAfficher
         quizInitial = quiz
+        bonnesRéponsesParType.clear()
 
         vue?.afficherEnTete(nouveauQuiz = quiz.id == 0)
         vue?.afficherInfosQuiz(quiz.titre, quiz.description)
@@ -124,13 +129,22 @@ class PrésentateurÉditeur(
 
     override fun surSuppressionConfirmee(index: Int) {
         quiz = quiz.copy(questions = quiz.questions.filterIndexed { i, _ -> i != index })
+        // Les questions après celle supprimée reculent d'une place : leurs bonnes réponses gardées aussi
+        val décalées = bonnesRéponsesParType
+            .filterKeys { (i, _) -> i != index }
+            .mapKeys { (clé, _) -> if (clé.first > index) (clé.first - 1) to clé.second else clé }
+        bonnesRéponsesParType.clear()
+        bonnesRéponsesParType.putAll(décalées)
         afficherQuestions()
     }
 
     override fun surTypeQuestionClique(index: Int, type: TypeQuestion) {
         val question = quiz.questions.getOrNull(index) ?: return
         if (question.type == type) return
-        modifierQuestion(index) { it.copy(type = type, bonnesRéponses = setOf(0)) }
+        // On garde la bonne réponse du type qu'on quitte, et on reprend celle du nouveau type s'il a déjà été choisi
+        bonnesRéponsesParType[index to question.type] = question.bonnesRéponses
+        val bonnes = bonnesRéponsesParType[index to type] ?: setOf(0)
+        modifierQuestion(index) { it.copy(type = type, bonnesRéponses = bonnes) }
         afficherQuestions()   // la carte change de forme : on la redessine
     }
 
@@ -203,9 +217,9 @@ class PrésentateurÉditeur(
     private data class Manque(val erreur: ErreurEditeur, val numeroQuestion: Int = 0)
 
     /** Un brouillon a juste besoin d'un titre ; pour publier, il faut aussi des questions complètes. */
-    private fun ceQuiManque(): Manque? {
+    private fun ceQuiManque(pourPublier: Boolean = quiz.estPublié): Manque? {
         if (quiz.titre.isBlank()) return Manque(ErreurEditeur.TITRE_VIDE)
-        if (!quiz.estPublié) return null
+        if (!pourPublier) return null
         if (quiz.catégorie == CatégorieQuiz.AUTRE && quiz.categoriePerso.isBlank()) return Manque(ErreurEditeur.CATEGORIE_VIDE)
         if (quiz.questions.isEmpty()) return Manque(ErreurEditeur.AUCUNE_QUESTION)
         val incomplete = quiz.questions.indexOfFirst { !it.estComplete() }
@@ -224,6 +238,20 @@ class PrésentateurÉditeur(
             publier = quiz.estPublié,
             actif = manque == null,
             raison = if (aCommence) manque?.erreur else null,
+            numeroQuestion = manque?.numeroQuestion ?: 0
+        )
+    }
+
+    /**
+     * L'étape « Publier » demande si le quiz pourrait être publié, sans changer le quiz :
+     * juste regarder l'étape 4 ne doit pas le mettre en mode « publier » ni le marquer comme modifié.
+     */
+    override fun surÉtapePublierAffichée() {
+        val manque = ceQuiManque(pourPublier = true)
+        vue?.afficherBoutonEnregistrer(
+            publier = true,
+            actif = manque == null,
+            raison = manque?.erreur,
             numeroQuestion = manque?.numeroQuestion ?: 0
         )
     }

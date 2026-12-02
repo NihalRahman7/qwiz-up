@@ -13,6 +13,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.crosemont.qwizup.R
+import com.crosemont.qwizup.presentation.library.FragmentLibrairie
 import com.google.android.material.button.MaterialButton
 
 /**
@@ -49,7 +50,13 @@ class FragmentQuizPublié : Fragment(R.layout.fragment_quiz_publie) {
         }
 
         view.findViewById<MaterialButton>(R.id.button_voir_librairie)
-            .setOnClickListener { findNavController().navigate(R.id.action_publie_vers_librairie) }
+            .setOnClickListener {
+                // On arrive directement sur l'onglet Mes Quiz, où se trouve le quiz qu'on vient de publier
+                val arguments = Bundle().apply {
+                    putString(FragmentLibrairie.ARG_ONGLET, FragmentLibrairie.ONGLET_MES_QUIZ)
+                }
+                findNavController().navigate(R.id.action_publie_vers_librairie, arguments)
+            }
         view.findViewById<MaterialButton>(R.id.button_retour_accueil)
             .setOnClickListener { findNavController().navigate(R.id.action_publie_vers_accueil) }
 
