@@ -92,7 +92,7 @@ class PrésentateurQuestionTest {
 
         présentateur.surQuitterClique()
 
-        assertEquals(false, vue.confirmation)
+        assertEquals(true, vue.confirmation)
     }
 
     @Test
@@ -134,5 +134,15 @@ class PrésentateurQuestionTest {
         présentateur.surSuivantClique()   // « Voir mon résultat »
 
         assertNull(modèle.progression)
+    }
+
+    @Test
+    fun `Étant donné une bonne réponse lorsqu'on enregistre et quitte, on obtient la partie gardée à la question 2`() {
+        présentateur.surDémarrer(7)
+        répondreBien(1)
+
+        présentateur.surQuitterEtEnregistrer()
+
+        assertEquals(Progression(quizId = 7, indiceQuestion = 1, score = 1, total = 4), modèle.progression)
     }
 }
