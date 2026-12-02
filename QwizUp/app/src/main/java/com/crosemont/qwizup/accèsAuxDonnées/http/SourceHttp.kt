@@ -65,10 +65,21 @@ class SourceHttp internal constructor(private val service: QuizApiService): Sour
                     titre = première.quizTitre?.takeIf { it.isNotBlank() } ?: "Quiz sans titre",
                     catégorie = première.catégorie?.takeIf { it.isNotBlank() } ?: "Autre",
                     nbQuestions = questionsDuQuiz.size,
-                    questions = questionsDuQuiz.mapNotNull { versQuestion(it) }
+                    questions = questionsDuQuiz.mapNotNull { versQuestion(it) },
+                    difficulté = difficultéLaPlusFréquente(questionsDuQuiz)
                 )
             }
+
     }
+
+    // La difficulté du quiz : celle qui revient le plus souvent dans ses questions (vide si aucune)
+    private fun difficultéLaPlusFréquente(questions: List<QuestionApi>): String =
+        questions
+            .mapNotNull { it.difficulté?.trim()?.uppercase()?.takeIf { d -> d.isNotEmpty() } }
+            .groupingBy { it }
+            .eachCount()
+            .maxByOrNull { it.value }
+            ?.key ?: ""
 
     // Une question incomplète ou d'un type inconnu est ignorée
     private fun versQuestion(question: QuestionApi): Question? {
@@ -137,5 +148,6 @@ internal data class QuestionApi(
     @SerializedName("category") val catégorie: String?,
     @SerializedName("text") val texte: String?,
     @SerializedName("type") val type: String?,
-    @SerializedName("answers") val réponses: List<RéponseApi>?
+    @SerializedName("answers") val réponses: List<RéponseApi>?,
+    @SerializedName("difficulty") val difficulté: String?
 )
