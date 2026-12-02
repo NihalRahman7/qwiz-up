@@ -17,6 +17,9 @@ interface ContratDétailQuiz {
         // Étoile pleine ou vide
         fun afficherFavori(estFavori: Boolean)
 
+        // Ton quiz publié : la puce Public / Privé et la carte du code
+        fun afficherCodeQuiz(code: String, estPublic: Boolean)
+
         // null : le quiz n'a pas encore été joué, le bandeau est caché
         fun afficherMeilleurScore(meilleurScore: MeilleurScore?)
 

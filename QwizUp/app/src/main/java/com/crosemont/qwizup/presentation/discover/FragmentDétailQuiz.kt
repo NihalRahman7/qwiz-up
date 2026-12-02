@@ -1,5 +1,9 @@
 package com.crosemont.qwizup.presentation.discover
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
@@ -38,7 +42,14 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
     private lateinit var boutonFavori: MaterialButton
 
     private lateinit var texteDifficulté: TextView
+    private lateinit var texteAccès: TextView
+    private lateinit var carteCode: View
+    private lateinit var texteCode: TextView
+    private lateinit var boutonCopier: MaterialButton
 
+    // Gardés pour Copier et Partager
+    private var titreQuiz = ""
+    private var codeQuiz = ""
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -55,11 +66,31 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
         bandeauMeilleurScore = view.findViewById(R.id.bandeau_meilleur_score)
         texteMeilleurScore = view.findViewById(R.id.text_meilleur_score)
         boutonFavori = view.findViewById(R.id.button_favori)
+        texteAccès = view.findViewById(R.id.text_acces)
+        carteCode = view.findViewById(R.id.carte_code)
+        texteCode = view.findViewById(R.id.text_code)
+        boutonCopier = view.findViewById(R.id.button_copier_code)
 
         // Chaque clic est transmis au présentateur
         view.findViewById<View>(R.id.button_retour).setOnClickListener { présentateur.surRetourClique() }
         boutonFavori.setOnClickListener { présentateur.surFavoriClique() }
         view.findViewById<View>(R.id.button_jouer).setOnClickListener { présentateur.surJouerClique() }
+
+        // Copier : met le code dans le presse-papier d'Android (comme l'écran « Publié »)
+        boutonCopier.setOnClickListener {
+            val pressePapier = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            pressePapier.setPrimaryClip(ClipData.newPlainText(getString(R.string.publie_code_classe), codeQuiz))
+            boutonCopier.setText(R.string.publie_copie)
+        }
+
+        // Partager : ouvre le menu de partage d'Android
+        view.findViewById<View>(R.id.button_partager_code).setOnClickListener {
+            val envoi = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, getString(R.string.publie_message_partage, titreQuiz, codeQuiz))
+            }
+            startActivity(Intent.createChooser(envoi, getString(R.string.publie_partager)))
+        }
 
         présentateur.attacherVue(this)
         présentateur.chargerQuiz(arguments?.getInt("quizId", -1) ?: -1)
@@ -81,6 +112,7 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
         texteCatégorie.setText(nomCatégorie(catégorie))
         texteCatégorie.setTextColor(couleur)
         texteTitre.text = titre
+        titreQuiz = titre
         texteNbQuestions.text = getString(R.string.detail_nb_questions, nbQuestions)
         texteDurée.text = getString(R.string.detail_duree, duréeMinutes)
         texteDescription.text = description
@@ -96,6 +128,14 @@ class FragmentDétailQuiz : Fragment(R.layout.fragment_detail_quiz), IVueDétail
             Difficulté.DIFFICILE -> getString(R.string.detail_difficulte_difficile)
             null -> ""
         }
+    }
+
+    override fun afficherCodeQuiz(code: String, estPublic: Boolean) {
+        codeQuiz = code
+        texteCode.text = code
+        carteCode.isVisible = true
+        texteAccès.isVisible = true
+        texteAccès.setText(if (estPublic) R.string.detail_acces_public else R.string.detail_acces_prive)
     }
 
     override fun afficherFavori(estFavori: Boolean) {

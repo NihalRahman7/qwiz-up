@@ -1,9 +1,11 @@
 package com.crosemont.qwizup.presentation.discover
 
+
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.CatégorieQuiz
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Présentateur
 import com.crosemont.qwizup.presentation.ContratVuePrésentateur.Vue
 import com.crosemont.qwizup.presentation.ModèleQuiz.CarteDiscover
+import com.crosemont.qwizup.presentation.ModèleQuiz.QuizCréer
 
 interface ContratDécouvrir {
 
@@ -50,5 +52,7 @@ interface ContratDécouvrir {
         suspend fun obtenirMeilleursScores(): Map<Int, MeilleurScore>   // la clé est le numéro du quiz
         suspend fun basculerFavori(titre: String)
         suspend fun estJouable(quizId: Int): Boolean
+
+        suspend fun obtenirQuizCréé(quizId: Int): QuizCréer? = null
     }
 }
